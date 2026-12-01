@@ -4,7 +4,9 @@ namespace App\Contracts\Repositories;
 
 use App\Models\ThietBi;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 interface ThietBiRepositoryInterface
 {
@@ -16,6 +18,38 @@ interface ThietBiRepositoryInterface
      * @return LengthAwarePaginator
      */
     public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator;
+
+    /**
+     * Đếm thiết bị hiện hành khớp bộ lọc (cùng bộ lọc với paginate)
+     *
+     * @param array $filters
+     * @return int
+     */
+    public function demTheoBoLoc(array $filters = []): int;
+
+    /**
+     * Query xuất Excel chi tiết: mỗi dòng 1 thiết bị, kèm số liệu vận hành gộp mọi phiên bản
+     *
+     * @param array $filters
+     * @return Builder
+     */
+    public function queryXuatChiTiet(array $filters = []): Builder;
+
+    /**
+     * Query xuất Excel tổng hợp: nhóm theo vị trí, tên, loại, hãng, model
+     *
+     * @param array $filters
+     * @return QueryBuilder
+     */
+    public function queryXuatTongHop(array $filters = []): QueryBuilder;
+
+    /**
+     * Dòng tổng cộng của sheet tổng hợp
+     *
+     * @param array $filters
+     * @return array
+     */
+    public function tongCongXuat(array $filters = []): array;
 
     /**
      * Lấy tất cả thiết bị

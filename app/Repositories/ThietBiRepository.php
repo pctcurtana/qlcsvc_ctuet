@@ -5,11 +5,20 @@ namespace App\Repositories;
 use App\Contracts\Repositories\ThietBiRepositoryInterface;
 use App\Models\ThietBi;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
 class ThietBiRepository implements ThietBiRepositoryInterface
 {
+    /** Số liệu của sheet Tổng hợp: dùng cho cả từng nhóm và dòng tổng cộng */
+    private const TONG_HOP = "COUNT(*) as so_luong,
+        COALESCE(SUM(thiet_bis.trang_thai = 'tot'), 0) as so_tot,
+        COALESCE(SUM(thiet_bis.trang_thai = 'can_sua_chua'), 0) as so_can_sua_chua,
+        COALESCE(SUM(thiet_bis.trang_thai = 'hu_hong'), 0) as so_hu_hong,
+        COALESCE(SUM(thiet_bis.gia_tri), 0) as tong_gia_tri";
+
     /**
      * @var ThietBi
      */
@@ -30,11 +39,22 @@ class ThietBiRepository implements ThietBiRepositoryInterface
      */
     public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
-        $query = $this->model->query()
+        return $this->queryDanhSach($filters)
             ->select('thiet_bis.*')
-            ->leftJoin('phongs', 'thiet_bis.phong_id', '=', 'phongs.id')
             ->with(['phong.khuNha.coSo'])
             ->withCount('lichSuBaoDuongs')
+            ->orderBy('phongs.ten_phong', 'asc')
+            ->orderBy('thiet_bis.ma_thiet_bi', 'asc')
+            ->paginate($perPage);
+    }
+
+    /**
+     * Thiết bị hiện hành theo bộ lọc: dùng chung cho trang danh sách và file xuất Excel.
+     */
+    private function queryDanhSach(array $filters): Builder
+    {
+        $query = $this->model->query()
+            ->leftJoin('phongs', 'thiet_bis.phong_id', '=', 'phongs.id')
             ->where('thiet_bis.trang_thai_du_lieu', 'hien_hanh');
 
         if (isset($filters['search']) && !empty($filters['search'])) {
@@ -65,9 +85,92 @@ class ThietBiRepository implements ThietBiRepositoryInterface
                   ->whereDate('thiet_bis.ngay_bao_duong_tiep_theo', '<=', now());
         }
 
-        return $query->orderBy('phongs.ten_phong', 'asc')
-            ->orderBy('thiet_bis.ma_thiet_bi', 'asc')
-            ->paginate($perPage);
+        return $query;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function demTheoBoLoc(array $filters = []): int
+    {
+        return $this->queryDanhSach($filters)->count();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function queryXuatChiTiet(array $filters = []): Builder
+    {
+        // Phiếu/sự cố đã xong nằm lại ở phiên bản cũ nên phải gom theo cả đối tượng (gốc), không theo id bản hiện hành
+        $lichSu = DB::table('lich_su_bao_duongs as l')
+            ->join('thiet_bis as v', 'v.id', '=', 'l.thiet_bi_id')
+            ->where('l.trang_thai', 'hoan_thanh')
+            ->selectRaw("COALESCE(v.ban_ghi_goc_id, v.id) as goc_id,
+                COUNT(*) as so_lan_bao_duong,
+                SUM(l.chi_phi) as tong_chi_phi,
+                MAX(CASE WHEN l.loai_bao_duong IN ('sua_chua', 'thay_the') THEN l.ngay_bao_duong END) as ngay_sua_chua_gan_nhat")
+            ->groupBy('goc_id');
+
+        $suCo = DB::table('bao_cao_su_cos as b')
+            ->join('thiet_bis as v', 'v.id', '=', 'b.thiet_bi_id')
+            ->selectRaw("COALESCE(v.ban_ghi_goc_id, v.id) as goc_id,
+                COUNT(*) as so_su_co,
+                SUM(b.trang_thai IN ('yeu_cau_sua_chua', 'dang_sua_chua')) as so_su_co_mo")
+            ->groupBy('goc_id');
+
+        $goc = DB::raw('COALESCE(thiet_bis.ban_ghi_goc_id, thiet_bis.id)');
+
+        return $this->queryDanhSach($filters)
+            ->leftJoinSub($lichSu, 'ls', 'ls.goc_id', '=', $goc)
+            ->leftJoinSub($suCo, 'sc', 'sc.goc_id', '=', $goc)
+            ->with(['phong.khuNha.coSo'])
+            // CURDATE(): cùng "hôm nay" với trang Thống kê (app chạy giờ UTC, MySQL chạy giờ máy chủ)
+            ->selectRaw('thiet_bis.*,
+                DATEDIFF(thiet_bis.ngay_bao_duong_tiep_theo, CURDATE()) as so_ngay_con_lai,
+                COALESCE(ls.so_lan_bao_duong, 0) as so_lan_bao_duong,
+                COALESCE(ls.tong_chi_phi, 0) as tong_chi_phi,
+                ls.ngay_sua_chua_gan_nhat,
+                COALESCE(sc.so_su_co, 0) as so_su_co,
+                COALESCE(sc.so_su_co_mo, 0) as so_su_co_mo')
+            ->orderBy('phongs.ten_phong')
+            ->orderBy('thiet_bis.ma_thiet_bi')
+            ->orderBy('thiet_bis.id'); // thứ tự duy nhất để chunk không lặp/sót dòng
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function queryXuatTongHop(array $filters = []): QueryBuilder
+    {
+        // utf8mb4_bin: collation mặc định bỏ qua dấu nên sẽ gộp nhầm "Đèn" với "Đen"
+        $chu = array_map(
+            fn ($cot) => "thiet_bis.{$cot} COLLATE utf8mb4_bin",
+            ['ten_thiet_bi', 'loai_thiet_bi', 'hang_san_xuat', 'model']
+        );
+
+        $query = $this->queryDanhSach($filters)
+            ->leftJoin('khu_nhas as kn', 'kn.id', '=', 'phongs.khu_nha_id')
+            ->leftJoin('co_sos as cs', 'cs.id', '=', 'kn.co_so_id')
+            ->selectRaw("cs.ten_co_so, kn.ten_khu_nha, phongs.ma_phong, phongs.ten_phong,
+                {$chu[0]} as ten_thiet_bi, {$chu[1]} as loai_thiet_bi, {$chu[2]} as hang_san_xuat, {$chu[3]} as model,
+                " . self::TONG_HOP)
+            ->groupBy('cs.id', 'cs.ten_co_so', 'kn.id', 'kn.ten_khu_nha', 'phongs.id', 'phongs.ma_phong', 'phongs.ten_phong')
+            ->groupByRaw(implode(', ', $chu))
+            ->orderBy('cs.ten_co_so')->orderBy('kn.ten_khu_nha')->orderBy('phongs.ma_phong')->orderBy('phongs.id');
+
+        foreach ($chu as $cot) {
+            $query->orderByRaw($cot);
+        }
+
+        return $query->toBase();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function tongCongXuat(array $filters = []): array
+    {
+        return (array) $this->queryDanhSach($filters)->selectRaw(self::TONG_HOP)->toBase()->first();
     }
 
     /**

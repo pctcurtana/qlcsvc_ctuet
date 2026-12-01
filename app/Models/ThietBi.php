@@ -12,6 +12,20 @@ class ThietBi extends Model
 
     protected $table = 'thiet_bis';
 
+    /** Nhãn tiếng Việt, khớp với giao diện */
+    const LOAI = [
+        'van_phong'  => 'Văn phòng',
+        'day_hoc'    => 'Dạy học',
+        'thi_nghiem' => 'Thí nghiệm',
+        'thuc_hanh'  => 'Thực hành',
+    ];
+
+    const TRANG_THAI = [
+        'tot'          => 'Tốt',
+        'can_sua_chua' => 'Cần sửa chữa',
+        'hu_hong'      => 'Hư hỏng',
+    ];
+
     protected $fillable = [
         'phong_id',
         'ma_thiet_bi',

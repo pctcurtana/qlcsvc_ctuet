@@ -8,6 +8,7 @@ import {
     StopOutlined,
     SearchOutlined,
     ReloadOutlined,
+    FileExcelOutlined,
 } from '@ant-design/icons';
 import { Link, router, usePage } from '@inertiajs/react';
 import usePermission from '../../hooks/usePermission';
@@ -82,6 +83,11 @@ const Index = ({ thietBis, phongs, coSos, filters }) => {
         setLoaiFilter('');
         setCoSoFilter('');
         router.get('/thiet-bi');
+    };
+
+    // Dùng filters (bộ lọc đã áp dụng cho danh sách), không dùng state: chữ đang gõ dở chưa được lọc
+    const handleExport = () => {
+        window.location.href = `/thiet-bi/export?${new URLSearchParams(boParamRong(filters))}`;
     };
 
     const formatCurrency = (value) => {
@@ -310,6 +316,21 @@ const Index = ({ thietBis, phongs, coSos, filters }) => {
                                         templateUrl="/thiet-bi/template"
                                         label="Thiết bị"
                                     />
+                                )}
+                                {perm.can_export && (
+                                    <Button
+                                        icon={<FileExcelOutlined />}
+                                        size="large"
+                                        onClick={handleExport}
+                                        style={{
+                                            background: '#217346',
+                                            borderColor: '#217346',
+                                            color: '#fff',
+                                            fontWeight: 600,
+                                        }}
+                                    >
+                                        Xuất Excel
+                                    </Button>
                                 )}
                             </Space>
                         </Col>

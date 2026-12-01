@@ -236157,15 +236157,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var antd__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! antd */ "./node_modules/antd/es/tag/index.js");
 /* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/DeleteOutlined.js");
 /* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/EditOutlined.js");
-/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/PlusOutlined.js");
-/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/ReloadOutlined.js");
-/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/SearchOutlined.js");
-/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/StopOutlined.js");
-/* harmony import */ var _inertiajs_react__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! @inertiajs/react */ "./node_modules/@inertiajs/react/dist/index.esm.js");
-/* harmony import */ var _hooks_usePermission__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../../hooks/usePermission */ "./resources/js/hooks/usePermission.js");
-/* harmony import */ var _Common_ImportButton__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../Common/ImportButton */ "./resources/js/components/Common/ImportButton.jsx");
-/* harmony import */ var _utils_boParamRong__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../../utils/boParamRong */ "./resources/js/utils/boParamRong.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/FileExcelOutlined.js");
+/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/PlusOutlined.js");
+/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/ReloadOutlined.js");
+/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/SearchOutlined.js");
+/* harmony import */ var _ant_design_icons__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! @ant-design/icons */ "./node_modules/@ant-design/icons/es/icons/StopOutlined.js");
+/* harmony import */ var _inertiajs_react__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! @inertiajs/react */ "./node_modules/@inertiajs/react/dist/index.esm.js");
+/* harmony import */ var _hooks_usePermission__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../../hooks/usePermission */ "./resources/js/hooks/usePermission.js");
+/* harmony import */ var _Common_ImportButton__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../Common/ImportButton */ "./resources/js/components/Common/ImportButton.jsx");
+/* harmony import */ var _utils_boParamRong__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../../utils/boParamRong */ "./resources/js/utils/boParamRong.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -236196,7 +236197,7 @@ var Index = function Index(_ref) {
     phongs = _ref.phongs,
     coSos = _ref.coSos,
     filters = _ref.filters;
-  var perm = (0,_hooks_usePermission__WEBPACK_IMPORTED_MODULE_21__["default"])('thiet-bi');
+  var perm = (0,_hooks_usePermission__WEBPACK_IMPORTED_MODULE_22__["default"])('thiet-bi');
   var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(filters.search || ''),
     _useState2 = _slicedToArray(_useState, 2),
     searchText = _useState2[0],
@@ -236222,7 +236223,7 @@ var Index = function Index(_ref) {
   }, [thietBis]);
   var doFilter = function doFilter() {
     var overrides = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
-    _inertiajs_react__WEBPACK_IMPORTED_MODULE_20__.router.get('/thiet-bi', (0,_utils_boParamRong__WEBPACK_IMPORTED_MODULE_23__["default"])(_objectSpread({
+    _inertiajs_react__WEBPACK_IMPORTED_MODULE_21__.router.get('/thiet-bi', (0,_utils_boParamRong__WEBPACK_IMPORTED_MODULE_24__["default"])(_objectSpread({
       search: searchText,
       phong_id: phongFilter,
       loai_thiet_bi: loaiFilter,
@@ -236257,7 +236258,7 @@ var Index = function Index(_ref) {
     });
   };
   var handleDelete = function handleDelete(id) {
-    _inertiajs_react__WEBPACK_IMPORTED_MODULE_20__.router["delete"]("/thiet-bi/".concat(id), {
+    _inertiajs_react__WEBPACK_IMPORTED_MODULE_21__.router["delete"]("/thiet-bi/".concat(id), {
       onSuccess: function onSuccess() {
         // success toast hiển thị qua flash ở MainLayout
       },
@@ -236269,7 +236270,7 @@ var Index = function Index(_ref) {
 
   // Kết quả (thành công / lý do bị chặn) hiển thị qua flash ở MainLayout
   var handleNgungSuDung = function handleNgungSuDung(id) {
-    _inertiajs_react__WEBPACK_IMPORTED_MODULE_20__.router.post("/thiet-bi/".concat(id, "/ngung-su-dung"), {}, {
+    _inertiajs_react__WEBPACK_IMPORTED_MODULE_21__.router.post("/thiet-bi/".concat(id, "/ngung-su-dung"), {}, {
       preserveScroll: true
     });
   };
@@ -236278,7 +236279,12 @@ var Index = function Index(_ref) {
     setPhongFilter('');
     setLoaiFilter('');
     setCoSoFilter('');
-    _inertiajs_react__WEBPACK_IMPORTED_MODULE_20__.router.get('/thiet-bi');
+    _inertiajs_react__WEBPACK_IMPORTED_MODULE_21__.router.get('/thiet-bi');
+  };
+
+  // Dùng filters (bộ lọc đã áp dụng cho danh sách), không dùng state: chữ đang gõ dở chưa được lọc
+  var handleExport = function handleExport() {
+    window.location.href = "/thiet-bi/export?".concat(new URLSearchParams((0,_utils_boParamRong__WEBPACK_IMPORTED_MODULE_24__["default"])(filters)));
   };
   var formatCurrency = function formatCurrency(value) {
     return new Intl.NumberFormat('vi-VN', {
@@ -236340,7 +236346,7 @@ var Index = function Index(_ref) {
     width: 200,
     ellipsis: true,
     render: function render(text) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)("strong", {
         children: text
       });
     }
@@ -236351,7 +236357,7 @@ var Index = function Index(_ref) {
     width: 200,
     ellipsis: true,
     render: function render(text) {
-      return text || /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
+      return text || /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
         children: "Ch\u01B0a c\xF3"
       });
     }
@@ -236362,7 +236368,7 @@ var Index = function Index(_ref) {
     width: 110,
     ellipsis: true,
     render: function render(text) {
-      return text || /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
+      return text || /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
         children: "Ch\u01B0a c\xF3"
       });
     }
@@ -236372,7 +236378,7 @@ var Index = function Index(_ref) {
     key: 'loai_thiet_bi',
     width: 110,
     render: function render(loai) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
         color: getLoaiThietBiColor(loai),
         children: getLoaiThietBiLabel(loai)
       });
@@ -236396,7 +236402,7 @@ var Index = function Index(_ref) {
     width: 140,
     ellipsis: true,
     render: function render(text) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
         color: "blue",
         children: text
       });
@@ -236429,7 +236435,7 @@ var Index = function Index(_ref) {
     width: 120,
     align: 'center',
     render: function render(trangThai) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_13__["default"], {
         color: getTrangThaiColor(trangThai),
         children: getTrangThaiLabel(trangThai)
       });
@@ -236440,17 +236446,17 @@ var Index = function Index(_ref) {
     fixed: 'right',
     width: 260,
     render: function render(_, record) {
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
         size: "small",
-        children: [perm.can_edit && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_inertiajs_react__WEBPACK_IMPORTED_MODULE_20__.Link, {
+        children: [perm.can_edit && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_inertiajs_react__WEBPACK_IMPORTED_MODULE_21__.Link, {
           href: "/thiet-bi/".concat(record.id, "/edit"),
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
             type: "primary",
             size: "small",
-            icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_15__["default"], {}),
+            icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_15__["default"], {}),
             children: "S\u1EEDa"
           })
-        }), perm.can_delete && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_7__["default"], {
+        }), perm.can_delete && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_7__["default"], {
           title: "X\xE1c nh\u1EADn x\xF3a",
           description: "B\u1EA1n c\xF3 ch\u1EAFc ch\u1EAFn mu\u1ED1n x\xF3a thi\u1EBFt b\u1ECB n\xE0y?",
           onConfirm: function onConfirm() {
@@ -236461,18 +236467,18 @@ var Index = function Index(_ref) {
           okButtonProps: {
             danger: true
           },
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
             danger: true,
             size: "small",
-            icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_14__["default"], {}),
+            icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_14__["default"], {}),
             children: "X\xF3a"
           })
-        }), perm.can_delete && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_7__["default"], {
+        }), perm.can_delete && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_7__["default"], {
           title: "Ng\u1EEBng s\u1EED d\u1EE5ng thi\u1EBFt b\u1ECB",
-          description: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("span", {
-            children: ["Thi\u1EBFt b\u1ECB ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("b", {
+          description: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsxs)("span", {
+            children: ["Thi\u1EBFt b\u1ECB ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)("b", {
               children: record.ma_thiet_bi
-            }), " s\u1EBD b\u1ECB g\u1EE1 kh\u1ECFi danh s\xE1ch \u0111ang d\xF9ng,", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("br", {}), "form b\xE1o s\u1EF1 c\u1ED1 QR v\xE0 th\u1ED1ng k\xEA hi\u1EC7n t\u1EA1i.", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("br", {}), "L\u1ECBch s\u1EED v\u1EABn \u0111\u01B0\u1EE3c gi\u1EEF l\u1EA1i. Thao t\xE1c n\xE0y kh\xF4ng ho\xE0n t\xE1c \u0111\u01B0\u1EE3c."]
+            }), " s\u1EBD b\u1ECB g\u1EE1 kh\u1ECFi danh s\xE1ch \u0111ang d\xF9ng,", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)("br", {}), "form b\xE1o s\u1EF1 c\u1ED1 QR v\xE0 th\u1ED1ng k\xEA hi\u1EC7n t\u1EA1i.", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)("br", {}), "L\u1ECBch s\u1EED v\u1EABn \u0111\u01B0\u1EE3c gi\u1EEF l\u1EA1i. Thao t\xE1c n\xE0y kh\xF4ng ho\xE0n t\xE1c \u0111\u01B0\u1EE3c."]
           }),
           onConfirm: function onConfirm() {
             return handleNgungSuDung(record.id);
@@ -236482,63 +236488,74 @@ var Index = function Index(_ref) {
           okButtonProps: {
             danger: true
           },
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
             size: "small",
-            icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_19__["default"], {}),
+            icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_20__["default"], {}),
             children: "Ng\u1EEBng d\xF9ng"
           })
         })]
       });
     }
   }] : []));
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_Layout_MainLayout__WEBPACK_IMPORTED_MODULE_1__["default"], {
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_Layout_MainLayout__WEBPACK_IMPORTED_MODULE_1__["default"], {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
       direction: "vertical",
       size: "large",
       style: {
         width: '100%'
       },
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_3__["default"], {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_8__["default"], {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_3__["default"], {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_8__["default"], {
           gutter: [16, 16],
           align: "middle",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
             flex: "auto",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("h2", {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)("h2", {
               style: {
                 margin: 0
               },
               children: "Thi\u1EBFt b\u1ECB"
             })
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
-              children: [perm.can_create && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_inertiajs_react__WEBPACK_IMPORTED_MODULE_20__.Link, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
+              children: [perm.can_create && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_inertiajs_react__WEBPACK_IMPORTED_MODULE_21__.Link, {
                 href: "/thiet-bi/create",
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
                   type: "primary",
-                  icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_16__["default"], {}),
+                  icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_17__["default"], {}),
                   size: "large",
                   children: "Th\xEAm thi\u1EBFt b\u1ECB"
                 })
-              }), perm.can_import && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_Common_ImportButton__WEBPACK_IMPORTED_MODULE_22__.ImportButton, {
+              }), perm.can_import && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_Common_ImportButton__WEBPACK_IMPORTED_MODULE_23__.ImportButton, {
                 importUrl: "/thiet-bi/import",
                 templateUrl: "/thiet-bi/template",
                 label: "Thi\u1EBFt b\u1ECB"
+              }), perm.can_export && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
+                icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_16__["default"], {}),
+                size: "large",
+                onClick: handleExport,
+                style: {
+                  background: '#217346',
+                  borderColor: '#217346',
+                  color: '#fff',
+                  fontWeight: 600
+                },
+                children: "Xu\u1EA5t Excel"
               })]
             })
           })]
         })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_3__["default"], {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_8__["default"], {
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_3__["default"], {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsxs)(antd__WEBPACK_IMPORTED_MODULE_8__["default"], {
           gutter: [16, 16],
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
             xs: 24,
             sm: 12,
             md: 6,
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_5__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_5__["default"], {
               placeholder: "T\xECm ki\u1EBFm theo m\xE3, t\xEAn, h\xE3ng...",
               allowClear: true,
-              prefix: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_18__["default"], {
+              prefix: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_19__["default"], {
                 style: {
                   color: '#bfbfbf'
                 }
@@ -236557,11 +236574,11 @@ var Index = function Index(_ref) {
                 return handleSearch(e.target.value);
               }
             })
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
             xs: 24,
             sm: 12,
             md: 4,
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_9__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_9__["default"], {
               placeholder: "L\u1ECDc theo c\u01A1 s\u1EDF",
               size: "large",
               style: {
@@ -236579,11 +236596,11 @@ var Index = function Index(_ref) {
                 };
               })) || []
             })
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
             xs: 24,
             sm: 12,
             md: 5,
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_9__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_9__["default"], {
               placeholder: "L\u1ECDc theo ph\xF2ng",
               size: "large",
               style: {
@@ -236601,11 +236618,11 @@ var Index = function Index(_ref) {
                 };
               })
             })
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
             xs: 24,
             sm: 12,
             md: 4,
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_9__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_9__["default"], {
               placeholder: "L\u1ECDc theo lo\u1EA1i",
               size: "large",
               style: {
@@ -236628,22 +236645,22 @@ var Index = function Index(_ref) {
                 label: 'Thực hành'
               }]
             })
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
-              icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_17__["default"], {}),
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_4__["default"], {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_2__["default"], {
+              icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(_ant_design_icons__WEBPACK_IMPORTED_MODULE_18__["default"], {}),
               size: "large",
               onClick: handleReset,
               children: "L\xE0m m\u1EDBi"
             })
           })]
         })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_3__["default"], {
-        children: loading ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_10__["default"], {
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_3__["default"], {
+        children: loading ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_10__["default"], {
           active: true,
           paragraph: {
             rows: 10
           }
-        }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(antd__WEBPACK_IMPORTED_MODULE_12__["default"], {
+        }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_25__.jsx)(antd__WEBPACK_IMPORTED_MODULE_12__["default"], {
           columns: columns,
           dataSource: thietBis.data,
           rowKey: "id",

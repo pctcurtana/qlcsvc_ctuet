@@ -17,6 +17,9 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ThietBiController extends Controller
 {
+    /** Bộ lọc của trang danh sách, dùng chung cho xuất Excel */
+    private const BO_LOC = ['search', 'phong_id', 'loai_thiet_bi', 'co_so_id', 'can_bao_duong'];
+
     /**
      * @var ThietBiService
      */
@@ -58,7 +61,7 @@ class ThietBiController extends Controller
     public function index(Request $request)
     {
         try {
-            $filters = $request->only(['search', 'phong_id', 'loai_thiet_bi', 'co_so_id', 'can_bao_duong', 'per_page']);
+            $filters = $request->only(array_merge(self::BO_LOC, ['per_page']));
             $thietBis = $this->thietBiService->getAllPaginated($filters, $this->perPage(10));
             $phongs = $this->phongService->getActivePhongs();
             $coSos = $this->coSoService->getActiveCoSos();
@@ -232,6 +235,19 @@ class ThietBiController extends Controller
             return redirect()->back()->with('success', 'Đang thực hiện import trong nền');
         } catch (\Throwable $e) {
             return redirect()->back()->with('error', $this->thongBaoLoi($e, 'Lỗi khi import'));
+        }
+    }
+
+    /**
+     * Xuất Excel danh sách thiết bị theo bộ lọc đang áp dụng.
+     */
+    public function export(Request $request)
+    {
+        try {
+            $file = $this->thietBiService->taoFileXuat($request->only(self::BO_LOC), $request->user());
+            return Excel::download($file, 'ThietBi_' . now('Asia/Ho_Chi_Minh')->format('Ymd_His') . '.xlsx');
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', $this->thongBaoLoi($e, 'Không xuất được Excel'));
         }
     }
 

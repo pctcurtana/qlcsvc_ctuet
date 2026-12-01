@@ -5,9 +5,13 @@ namespace App\Services;
 use App\Contracts\Repositories\ThietBiRepositoryInterface;
 use App\Contracts\Services\ThietBiServiceInterface;
 use App\Exceptions\ServiceException;
+use App\Exports\ThietBiExport;
 use App\Models\BaoCaoSuCo;
+use App\Models\CoSo;
 use App\Models\LichSuBaoDuong;
+use App\Models\Phong;
 use App\Models\ThietBi;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,6 +20,9 @@ use App\Services\ThongKeSnapshotService;
 
 class ThietBiService
 {
+    /** Số dòng tối đa mỗi lần xuất Excel (tải trực tiếp, không qua queue) */
+    const GIOI_HAN_XUAT = 10000;
+
     /**
      * @var ThietBiRepositoryInterface
      */
@@ -37,6 +44,58 @@ class ThietBiService
     public function getAllPaginated(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
         return $this->thietBiRepository->paginate($filters, $perPage);
+    }
+
+    /**
+     * Dựng file Excel danh sách thiết bị theo bộ lọc của trang danh sách.
+     *
+     * @throws ServiceException nếu vượt giới hạn số dòng
+     */
+    public function taoFileXuat(array $filters, User $nguoiXuat): ThietBiExport
+    {
+        $soDong = $this->thietBiRepository->demTheoBoLoc($filters);
+        if ($soDong > self::GIOI_HAN_XUAT) {
+            $so = fn ($n) => number_format($n, 0, ',', '.');
+            throw new ServiceException(
+                "Có {$so($soDong)} thiết bị khớp bộ lọc, vượt giới hạn {$so(self::GIOI_HAN_XUAT)} dòng mỗi lần xuất. Vui lòng lọc bớt (theo cơ sở, phòng, loại...) rồi xuất lại.",
+                422
+            );
+        }
+
+        return new ThietBiExport(
+            $this->thietBiRepository->queryXuatChiTiet($filters),
+            $this->thietBiRepository->queryXuatTongHop($filters),
+            $this->thietBiRepository->tongCongXuat($filters),
+            [
+                'Ngày xuất: ' . now('Asia/Ho_Chi_Minh')->format('H:i d/m/Y'),
+                'Người xuất: ' . $nguoiXuat->name,
+                'Bộ lọc: ' . $this->moTaBoLoc($filters),
+            ]
+        );
+    }
+
+    /** Bộ lọc đang áp dụng, dạng chữ để ghi vào đầu file xuất. */
+    private function moTaBoLoc(array $filters): string
+    {
+        $moTa = [];
+        if (!empty($filters['search'])) {
+            $moTa[] = "Từ khoá \"{$filters['search']}\"";
+        }
+        if (!empty($filters['co_so_id'])) {
+            $moTa[] = 'Cơ sở: ' . (CoSo::whereKey($filters['co_so_id'])->value('ten_co_so') ?? 'không tồn tại');
+        }
+        if (!empty($filters['phong_id'])) {
+            $phong = Phong::find($filters['phong_id']);
+            $moTa[] = 'Phòng: ' . ($phong ? "{$phong->ma_phong} - {$phong->ten_phong}" : 'không tồn tại');
+        }
+        if (!empty($filters['loai_thiet_bi'])) {
+            $moTa[] = 'Loại: ' . (ThietBi::LOAI[$filters['loai_thiet_bi']] ?? $filters['loai_thiet_bi']);
+        }
+        if (($filters['can_bao_duong'] ?? null) === 'true') {
+            $moTa[] = 'Cần bảo dưỡng';
+        }
+
+        return $moTa ? implode('; ', $moTa) : 'Không (toàn bộ thiết bị đang sử dụng)';
     }
 
     /**

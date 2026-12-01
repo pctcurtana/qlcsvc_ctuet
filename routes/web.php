@@ -128,6 +128,9 @@ Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::middleware('permission:thiet-bi,can_view')->group(function () {
         Route::get('/thiet-bi', [ThietBiController::class, 'index'])->name('thiet-bi.index');
     });
+    Route::middleware('permission:thiet-bi,can_export')->group(function () {
+        Route::get('/thiet-bi/export', [ThietBiController::class, 'export'])->name('thiet-bi.export');
+    });
     Route::middleware('permission:kho,can_view')->group(function () {
         Route::get('/kho', [ThietBiController::class, 'kho'])->name('kho.index');
     });
