@@ -17,6 +17,7 @@ import {
 import { router, Head } from '@inertiajs/react';
 import dayjs from 'dayjs';
 import KpiCard from '../Common/KpiCard';
+import boParamRong from '../../utils/boParamRong';
 
 const { RangePicker } = DatePicker;
 const { Text, Title } = Typography;
@@ -30,7 +31,7 @@ const LOAI_TB_MAP = {
 
 const Kho = ({ thietBis, stats, phongs, filters }) => {
     const [searchText, setSearchText] = useState(filters.search || '');
-    const [phongFilter, setPhongFilter] = useState(filters.phong_id || '');
+    const [phongFilter, setPhongFilter] = useState(Number(filters.phong_id) || '');
     const [dateRange, setDateRange] = useState(
         filters.ngay_vao_kho_tu && filters.ngay_vao_kho_den
             ? [dayjs(filters.ngay_vao_kho_tu), dayjs(filters.ngay_vao_kho_den)]
@@ -44,14 +45,14 @@ const Kho = ({ thietBis, stats, phongs, filters }) => {
     }, [thietBis]);
 
     const doFilter = (overrides = {}) => {
-        router.get('/kho', {
+        router.get('/kho', boParamRong({
             search: searchText,
             phong_id: phongFilter,
             ngay_vao_kho_tu: dateRange?.[0]?.format('YYYY-MM-DD') || '',
             ngay_vao_kho_den: dateRange?.[1]?.format('YYYY-MM-DD') || '',
             per_page: thietBis.per_page,
             ...overrides,
-        }, { preserveState: true, replace: true });
+        }), { preserveState: true, replace: true });
     };
 
     const handleSearch = (value) => {
@@ -340,14 +341,7 @@ const Kho = ({ thietBis, stats, phongs, filters }) => {
                                 showTotal: (total) => `Tổng số ${total} thiết bị`,
                                 onChange: (page, pageSize) => {
                                     setLoading(true);
-                                    router.get('/kho', {
-                                        page,
-                                        per_page: pageSize,
-                                        search: searchText,
-                                        phong_id: phongFilter,
-                                        ngay_vao_kho_tu: dateRange?.[0]?.format('YYYY-MM-DD') || '',
-                                        ngay_vao_kho_den: dateRange?.[1]?.format('YYYY-MM-DD') || '',
-                                    }, { preserveState: true, replace: true });
+                                    doFilter({ page, per_page: pageSize });
                                 },
                             }}
                         />

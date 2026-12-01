@@ -11,6 +11,7 @@ import {
 import { Link, router, usePage } from '@inertiajs/react';
 import usePermission from '../../hooks/usePermission';
 import { ImportButton } from '../Common/ImportButton';
+import boParamRong from '../../utils/boParamRong';
 
 
 const Index = ({ coSos, filters }) => {
@@ -23,27 +24,25 @@ const Index = ({ coSos, filters }) => {
         setLoading(false);
     }, [coSos]);
 
-    const handleSearch = (value) => {
-        router.get('/co-so', {
-            search: value,
+    const doFilter = (overrides = {}) => {
+        router.get('/co-so', boParamRong({
+            search: searchText,
             trang_thai: statusFilter,
             per_page: coSos.per_page,
-        }, {
+            ...overrides,
+        }), {
             preserveState: true,
             replace: true,
         });
     };
 
+    const handleSearch = (value) => {
+        doFilter({ search: value });
+    };
+
     const handleStatusFilter = (value) => {
         setStatusFilter(value);
-        router.get('/co-so', {
-            search: searchText,
-            trang_thai: value,
-            per_page: coSos.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ trang_thai: value });
     };
 
     const handleDelete = (id) => {
@@ -256,15 +255,7 @@ const Index = ({ coSos, filters }) => {
                             showSizeChanger: true,
                             showTotal: (total) => `Tổng số ${total} cơ sở`,
                             onChange: (page, pageSize) => {
-                                router.get('/co-so', {
-                                    page,
-                                    per_page: pageSize,
-                                    search: searchText,
-                                    trang_thai: statusFilter,
-                                }, {
-                                    preserveState: true,
-                                    replace: true,
-                                });
+                                doFilter({ page, per_page: pageSize });
                             },
                         }}
                         />

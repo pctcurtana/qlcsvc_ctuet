@@ -12,73 +12,52 @@ import {
 import { Link, router, usePage } from '@inertiajs/react';
 import usePermission from '../../hooks/usePermission';
 import { ImportButton } from '../Common/ImportButton';
+import boParamRong from '../../utils/boParamRong';
 
 
 const Index = ({ phongs, khuNhas, danhSachTang, filters }) => {
     const perm = usePermission('phong');
     const [searchText, setSearchText] = useState(filters.search || '');
-    const [khuNhaFilter, setKhuNhaFilter] = useState(filters.khu_nha_id || '');
+    const [khuNhaFilter, setKhuNhaFilter] = useState(Number(filters.khu_nha_id) || '');
     const [loaiFilter, setLoaiFilter] = useState(filters.loai_phong || '');
-    const [tangFilter, setTangFilter] = useState(filters.tang ?? '');
+    const [tangFilter, setTangFilter] = useState(filters.tang == null ? '' : Number(filters.tang));
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         setLoading(false);
     }, [phongs]);
 
-    const handleSearch = (value) => {
-        router.get('/phong', {
-            search: value,
+    const doFilter = (overrides = {}) => {
+        router.get('/phong', boParamRong({
+            search: searchText,
             khu_nha_id: khuNhaFilter,
             loai_phong: loaiFilter,
             tang: tangFilter,
             per_page: phongs.per_page,
-        }, {
+            ...overrides,
+        }), {
             preserveState: true,
             replace: true,
         });
+    };
+
+    const handleSearch = (value) => {
+        doFilter({ search: value });
     };
 
     const handleKhuNhaFilter = (value) => {
         setKhuNhaFilter(value);
-        router.get('/phong', {
-            search: searchText,
-            khu_nha_id: value,
-            loai_phong: loaiFilter,
-            tang: tangFilter,
-            per_page: phongs.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ khu_nha_id: value });
     };
 
     const handleLoaiFilter = (value) => {
         setLoaiFilter(value);
-        router.get('/phong', {
-            search: searchText,
-            khu_nha_id: khuNhaFilter,
-            loai_phong: value,
-            tang: tangFilter,
-            per_page: phongs.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ loai_phong: value });
     };
 
     const handleTangFilter = (value) => {
         setTangFilter(value);
-        router.get('/phong', {
-            search: searchText,
-            khu_nha_id: khuNhaFilter,
-            loai_phong: loaiFilter,
-            tang: value,
-            per_page: phongs.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ tang: value });
     };
 
     const handleDelete = (id) => {
@@ -407,17 +386,7 @@ const Index = ({ phongs, khuNhas, danhSachTang, filters }) => {
                                 showSizeChanger: true,
                                 showTotal: (total) => `Tổng số ${total} phòng`,
                                 onChange: (page, pageSize) => {
-                                    router.get('/phong', {
-                                        page,
-                                        per_page: pageSize,
-                                        search: searchText,
-                                        khu_nha_id: khuNhaFilter,
-                                        loai_phong: loaiFilter,
-                                        tang: tangFilter,
-                                    }, {
-                                        preserveState: true,
-                                        replace: true,
-                                    });
+                                    doFilter({ page, per_page: pageSize });
                                 },
                             }}
                         />

@@ -19,6 +19,7 @@ import { Link, router, Head } from '@inertiajs/react';
 import dayjs from 'dayjs';
 import usePermission from '../../hooks/usePermission';
 import KpiCard from '../Common/KpiCard';
+import boParamRong from '../../utils/boParamRong';
 
 const { Text, Title } = Typography;
 
@@ -46,43 +47,32 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
         setLoading(false);
     }, [lichSuBaoDuongs]);
 
-    const handleSearch = (value) => {
-        setSearch(value);
-        router.get('/lich-su-bao-duong', {
-            search: value,
+    const doFilter = (overrides = {}) => {
+        router.get('/lich-su-bao-duong', boParamRong({
+            search,
             loai_bao_duong: loaiFilter,
             trang_thai: trangThaiFilter,
             per_page: lichSuBaoDuongs.per_page,
-        }, {
+            ...overrides,
+        }), {
             preserveState: true,
             replace: true,
         });
+    };
+
+    const handleSearch = (value) => {
+        setSearch(value);
+        doFilter({ search: value });
     };
 
     const handleLoaiFilter = (value) => {
         setLoaiFilter(value);
-        router.get('/lich-su-bao-duong', {
-            search,
-            loai_bao_duong: value,
-            trang_thai: trangThaiFilter,
-            per_page: lichSuBaoDuongs.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ loai_bao_duong: value });
     };
 
     const handleTrangThaiFilter = (value) => {
         setTrangThaiFilter(value);
-        router.get('/lich-su-bao-duong', {
-            search,
-            loai_bao_duong: loaiFilter,
-            trang_thai: value,
-            per_page: lichSuBaoDuongs.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ trang_thai: value });
     };
 
     const handleReset = () => {
@@ -325,16 +315,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 showSizeChanger: true,
                                 showTotal: (total) => `Tổng số ${total} lịch sử`,
                                 onChange: (page, pageSize) => {
-                                    router.get('/lich-su-bao-duong', {
-                                        page,
-                                        per_page: pageSize,
-                                        search,
-                                        loai_bao_duong: loaiFilter,
-                                        trang_thai: trangThaiFilter,
-                                    }, {
-                                        preserveState: true,
-                                        replace: true,
-                                    });
+                                    doFilter({ page, per_page: pageSize });
                                 },
                             }}
                         />

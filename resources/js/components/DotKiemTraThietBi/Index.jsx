@@ -29,6 +29,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import usePermission from '../../hooks/usePermission';
+import boParamRong from '../../utils/boParamRong';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -62,10 +63,10 @@ const DotKiemTraThietBiIndex = ({ dotKiemTras, filters, stats }) => {
     };
 
     const doSearch = () => {
-        router.get('/dot-kiem-tra-thiet-bi', {
+        router.get('/dot-kiem-tra-thiet-bi', boParamRong({
             search,
             per_page: dotKiemTras.per_page
-        }, { preserveState: true, replace: true });
+        }), { preserveState: true, replace: true });
     };
 
     const resetFilters = () => {
@@ -204,11 +205,11 @@ const DotKiemTraThietBiIndex = ({ dotKiemTras, filters, stats }) => {
                             total: dotKiemTras.total,
                             showSizeChanger: true,
                             showTotal: (total) => `Tổng ${total} đợt`,
-                            onChange: (page, pageSize) => router.get('/dot-kiem-tra-thiet-bi', {
+                            onChange: (page, pageSize) => router.get('/dot-kiem-tra-thiet-bi', boParamRong({
                                 ...filters,
                                 page,
                                 per_page: pageSize
-                            }, { preserveState: true, replace: true }),
+                            }), { preserveState: true, replace: true }),
                         }}
                     />
                 </Card>

@@ -11,12 +11,13 @@ import {
 import { Link, router, usePage } from '@inertiajs/react';
 import usePermission from '../../hooks/usePermission';
 import { ImportButton } from '../Common/ImportButton';
+import boParamRong from '../../utils/boParamRong';
 
 
 const Index = ({ khuNhas, coSos, filters }) => {
     const perm = usePermission('khu-nha');
     const [searchText, setSearchText] = useState(filters.search || '');
-    const [coSoFilter, setCoSoFilter] = useState(filters.co_so_id || '');
+    const [coSoFilter, setCoSoFilter] = useState(Number(filters.co_so_id) || '');
     const [loaiFilter, setLoaiFilter] = useState(filters.loai_khu_nha || '');
     const [loading, setLoading] = useState(true);
 
@@ -24,42 +25,31 @@ const Index = ({ khuNhas, coSos, filters }) => {
         setLoading(false);
     }, [khuNhas]);
 
-    const handleSearch = (value) => {
-        router.get('/khu-nha', { 
-            search: value, 
+    const doFilter = (overrides = {}) => {
+        router.get('/khu-nha', boParamRong({
+            search: searchText,
             co_so_id: coSoFilter,
             loai_khu_nha: loaiFilter,
             per_page: khuNhas.per_page,
-        }, {
+            ...overrides,
+        }), {
             preserveState: true,
             replace: true,
         });
+    };
+
+    const handleSearch = (value) => {
+        doFilter({ search: value });
     };
 
     const handleCoSoFilter = (value) => {
         setCoSoFilter(value);
-        router.get('/khu-nha', { 
-            search: searchText, 
-            co_so_id: value,
-            loai_khu_nha: loaiFilter,
-            per_page: khuNhas.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ co_so_id: value });
     };
 
     const handleLoaiFilter = (value) => {
         setLoaiFilter(value);
-        router.get('/khu-nha', { 
-            search: searchText, 
-            co_so_id: coSoFilter,
-            loai_khu_nha: value,
-            per_page: khuNhas.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ loai_khu_nha: value });
     };
 
     const handleDelete = (id) => {
@@ -336,16 +326,7 @@ const Index = ({ khuNhas, coSos, filters }) => {
                             showSizeChanger: true,
                             showTotal: (total) => `Tổng số ${total} toà nhà`,
                             onChange: (page, pageSize) => {
-                                router.get('/khu-nha', {
-                                    page,
-                                    per_page: pageSize,
-                                    search: searchText,
-                                    co_so_id: coSoFilter,
-                                    loai_khu_nha: loaiFilter,
-                                }, {
-                                    preserveState: true,
-                                    replace: true,
-                                });
+                                doFilter({ page, per_page: pageSize });
                             },
                         }}
                         />

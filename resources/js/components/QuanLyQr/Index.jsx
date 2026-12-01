@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, forwardRef } from 'react';
 import { router, Head } from '@inertiajs/react';
 import usePermission from '../../hooks/usePermission';
+import boParamRong from '../../utils/boParamRong';
 import MainLayout from '../Layout/MainLayout';
 import { QRCodeCanvas } from 'qrcode.react';
 import { useReactToPrint } from 'react-to-print';
@@ -144,8 +145,8 @@ const QrCell = ({ url, filename, onPrint }) => {
 // ─── Tab Phòng ─────────────────────────────────────────────────────────────
 const TabPhong = ({ phongs, baseUrl, perm, coSos, khuNhas, filters }) => {
     const [search, setSearch] = useState(filters.search || '');
-    const [coSoFilter, setCoSoFilter] = useState(filters.co_so_id || null);
-    const [khuNhaFilter, setKhuNhaFilter] = useState(filters.khu_nha_id || null);
+    const [coSoFilter, setCoSoFilter] = useState(Number(filters.co_so_id) || null);
+    const [khuNhaFilter, setKhuNhaFilter] = useState(Number(filters.khu_nha_id) || null);
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const [printModalOpen, setPrintModalOpen] = useState(false);
     const printRef = useRef(null);
@@ -156,14 +157,15 @@ const TabPhong = ({ phongs, baseUrl, perm, coSos, khuNhas, filters }) => {
     });
 
     const fetchData = (params = {}) => {
-        router.get('/quan-ly-qr', {
+        router.get('/quan-ly-qr', boParamRong({
             tab: 'phong',
-            search: params.search ?? search,
-            co_so_id: params.co_so_id ?? coSoFilter,
-            khu_nha_id: params.khu_nha_id ?? khuNhaFilter,
-            per_page: params.per_page ?? phongs.per_page,
-            page: params.page ?? 1,
-        }, {
+            search,
+            co_so_id: coSoFilter,
+            khu_nha_id: khuNhaFilter,
+            per_page: phongs.per_page,
+            page: 1,
+            ...params,
+        }), {
             preserveState: true,
             replace: true,
         });
@@ -421,9 +423,9 @@ const TabPhong = ({ phongs, baseUrl, perm, coSos, khuNhas, filters }) => {
 // ─── Tab Thiết bị ──────────────────────────────────────────────────────────
 const TabThietBi = ({ thietBis, baseUrl, perm, coSos, khuNhas, phongsList, filters }) => {
     const [search, setSearch] = useState(filters.search || '');
-    const [coSoFilter, setCoSoFilter] = useState(filters.co_so_id || null);
-    const [khuNhaFilter, setKhuNhaFilter] = useState(filters.khu_nha_id || null);
-    const [phongFilter, setPhongFilter] = useState(filters.phong_id || null);
+    const [coSoFilter, setCoSoFilter] = useState(Number(filters.co_so_id) || null);
+    const [khuNhaFilter, setKhuNhaFilter] = useState(Number(filters.khu_nha_id) || null);
+    const [phongFilter, setPhongFilter] = useState(Number(filters.phong_id) || null);
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const [printModalOpen, setPrintModalOpen] = useState(false);
     const printRef = useRef(null);
@@ -434,15 +436,16 @@ const TabThietBi = ({ thietBis, baseUrl, perm, coSos, khuNhas, phongsList, filte
     });
 
     const fetchData = (params = {}) => {
-        router.get('/quan-ly-qr', {
+        router.get('/quan-ly-qr', boParamRong({
             tab: 'thiet-bi',
-            search: params.search ?? search,
-            co_so_id: params.co_so_id ?? coSoFilter,
-            khu_nha_id: params.khu_nha_id ?? khuNhaFilter,
-            phong_id: params.phong_id ?? phongFilter,
-            per_page: params.per_page ?? thietBis.per_page,
-            page: params.page ?? 1,
-        }, {
+            search,
+            co_so_id: coSoFilter,
+            khu_nha_id: khuNhaFilter,
+            phong_id: phongFilter,
+            per_page: thietBis.per_page,
+            page: 1,
+            ...params,
+        }), {
             preserveState: true,
             replace: true,
         });

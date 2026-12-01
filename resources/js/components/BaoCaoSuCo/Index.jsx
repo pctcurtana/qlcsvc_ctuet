@@ -3,6 +3,7 @@ import { router, usePage, Head } from '@inertiajs/react';
 import MainLayout from '../Layout/MainLayout';
 import usePermission from '../../hooks/usePermission';
 import KpiCard from '../Common/KpiCard';
+import boParamRong from '../../utils/boParamRong';
 import {
     Card, Table, Typography, Space, Tag, Button, Modal,
     Input, Select, Row, Col, Statistic, Badge, Tooltip, Popconfirm,
@@ -37,13 +38,13 @@ const BaoCaoSuCoIndex = ({ baoCaos, stats, filters, dots }) => {
     const [detailModal, setDetailModal] = useState(null);
 
     const doFilter = (overrides = {}) => {
-        router.get('/bao-cao-su-co', {
+        router.get('/bao-cao-su-co', boParamRong({
             search,
             dot_id: dotFilter,
             trang_thai: trangThaiFilter,
             per_page: baoCaos.per_page,
             ...overrides,
-        }, { preserveState: true, replace: true });
+        }), { preserveState: true, replace: true });
     };
 
     const handleReset = () => {
@@ -268,11 +269,11 @@ const BaoCaoSuCoIndex = ({ baoCaos, stats, filters, dots }) => {
                             total: baoCaos.total,
                             showSizeChanger: true,
                             showTotal: t => `Tổng ${t} báo cáo`,
-                            onChange: (page, pageSize) => router.get('/bao-cao-su-co', {
+                            onChange: (page, pageSize) => router.get('/bao-cao-su-co', boParamRong({
                                 ...filters,
                                 page,
                                 per_page: pageSize
-                            }, { preserveState: true }),
+                            }), { preserveState: true }),
                         }}
                     />
                 </Card>

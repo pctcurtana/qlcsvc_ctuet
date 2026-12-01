@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import MainLayout from '../Layout/MainLayout';
 import usePermission from '../../hooks/usePermission';
+import boParamRong from '../../utils/boParamRong';
 import {
     Card,
     Table,
@@ -41,7 +42,7 @@ const UserIndex = ({ users, filters }) => {
     const adminCount = users.data.filter(u => u.role === 'admin').length;
 
     const handleSearch = () => {
-        router.get('/nguoi-dung', { search, role, per_page: users.per_page }, { preserveState: true });
+        router.get('/nguoi-dung', boParamRong({ search, role, per_page: users.per_page }), { preserveState: true });
     };
 
     const handleDelete = (id) => {
@@ -209,11 +210,11 @@ const UserIndex = ({ users, filters }) => {
                             showSizeChanger: true,
                             showTotal: (total) => `Tổng ${total} người dùng`,
                             onChange: (page, pageSize) => {
-                                router.get('/nguoi-dung', {
+                                router.get('/nguoi-dung', boParamRong({
                                     ...filters,
                                     page,
                                     per_page: pageSize
-                                }, { preserveState: true });
+                                }), { preserveState: true });
                             },
                         }}
                     />

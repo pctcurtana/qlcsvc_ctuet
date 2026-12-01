@@ -12,73 +12,52 @@ import {
 import { Link, router, usePage } from '@inertiajs/react';
 import usePermission from '../../hooks/usePermission';
 import { ImportButton } from '../Common/ImportButton';
+import boParamRong from '../../utils/boParamRong';
 
 
 const Index = ({ thietBis, phongs, coSos, filters }) => {
     const perm = usePermission('thiet-bi');
     const [searchText, setSearchText] = useState(filters.search || '');
-    const [phongFilter, setPhongFilter] = useState(filters.phong_id || '');
+    const [phongFilter, setPhongFilter] = useState(Number(filters.phong_id) || '');
     const [loaiFilter, setLoaiFilter] = useState(filters.loai_thiet_bi || '');
-    const [coSoFilter, setCoSoFilter] = useState(filters.co_so_id || '');
+    const [coSoFilter, setCoSoFilter] = useState(Number(filters.co_so_id) || '');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         setLoading(false);
     }, [thietBis]);
 
-    const handleSearch = (value) => {
-        router.get('/thiet-bi', {
-            search: value,
+    const doFilter = (overrides = {}) => {
+        router.get('/thiet-bi', boParamRong({
+            search: searchText,
             phong_id: phongFilter,
             loai_thiet_bi: loaiFilter,
             co_so_id: coSoFilter,
             per_page: thietBis.per_page,
-        }, {
+            ...overrides,
+        }), {
             preserveState: true,
             replace: true,
         });
+    };
+
+    const handleSearch = (value) => {
+        doFilter({ search: value });
     };
 
     const handlePhongFilter = (value) => {
         setPhongFilter(value);
-        router.get('/thiet-bi', {
-            search: searchText,
-            phong_id: value,
-            loai_thiet_bi: loaiFilter,
-            co_so_id: coSoFilter,
-            per_page: thietBis.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ phong_id: value });
     };
 
     const handleLoaiFilter = (value) => {
         setLoaiFilter(value);
-        router.get('/thiet-bi', {
-            search: searchText,
-            phong_id: phongFilter,
-            loai_thiet_bi: value,
-            co_so_id: coSoFilter,
-            per_page: thietBis.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ loai_thiet_bi: value });
     };
 
     const handleCoSoFilter = (value) => {
         setCoSoFilter(value);
-        router.get('/thiet-bi', {
-            search: searchText,
-            phong_id: phongFilter,
-            loai_thiet_bi: loaiFilter,
-            co_so_id: value,
-            per_page: thietBis.per_page,
-        }, {
-            preserveState: true,
-            replace: true,
-        });
+        doFilter({ co_so_id: value });
     };
 
     const handleDelete = (id) => {
@@ -424,17 +403,7 @@ const Index = ({ thietBis, phongs, coSos, filters }) => {
                                 showSizeChanger: true,
                                 showTotal: (total) => `Tổng số ${total} thiết bị`,
                                 onChange: (page, pageSize) => {
-                                    router.get('/thiet-bi', {
-                                        page,
-                                        per_page: pageSize,
-                                        search: searchText,
-                                        phong_id: phongFilter,
-                                        loai_thiet_bi: loaiFilter,
-                                        co_so_id: coSoFilter,
-                                    }, {
-                                        preserveState: true,
-                                        replace: true,
-                                    });
+                                    doFilter({ page, per_page: pageSize });
                                 },
                             }}
                         />
