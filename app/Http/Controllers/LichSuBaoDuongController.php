@@ -7,7 +7,9 @@ use App\Services\ThietBiService;
 use App\Http\Requests\LichSuBaoDuong\StoreLichSuBaoDuongRequest;
 use App\Http\Requests\LichSuBaoDuong\UpdateLichSuBaoDuongRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
 
 class LichSuBaoDuongController extends Controller
 {
@@ -41,7 +43,7 @@ class LichSuBaoDuongController extends Controller
     public function index(Request $request)
     {
         try {
-            $filters = $request->only(['search', 'thiet_bi_id', 'loai_bao_duong', 'trang_thai', 'per_page']);
+            $filters = $this->boLoc($request) + $request->only('per_page');
             $lichSuBaoDuongs = $this->lichSuBaoDuongService->getAllPaginated($filters, $this->perPage(10));
 
             // Thống kê cho KPI cards
@@ -55,6 +57,33 @@ class LichSuBaoDuongController extends Controller
         } catch (\Throwable $e) {
             return redirect()->back()->with('error', $this->thongBaoLoi($e, 'Lỗi khi tải danh sách lịch sử bảo dưỡng'));
         }
+    }
+
+    /**
+     * Xuất Excel lịch sử bảo dưỡng theo bộ lọc đang áp dụng.
+     */
+    public function export(Request $request)
+    {
+        try {
+            $file = $this->lichSuBaoDuongService->taoFileXuat($this->boLoc($request), $request->user());
+            return Excel::download($file, 'LichSuBaoDuong_' . now('Asia/Ho_Chi_Minh')->format('Ymd_His') . '.xlsx');
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', $this->thongBaoLoi($e, 'Không xuất được Excel'));
+        }
+    }
+
+    /**
+     * Bộ lọc của trang danh sách, dùng chung cho xuất Excel.
+     */
+    private function boLoc(Request $request): array
+    {
+        $boLoc = $request->only(['search', 'thiet_bi_id', 'loai_bao_duong', 'trang_thai', 'ngay_bao_duong_tu', 'ngay_bao_duong_den']);
+
+        // Ngày sai định dạng trên URL thì bỏ qua, không để lọt xuống SQL
+        return Validator::make($boLoc, [
+            'ngay_bao_duong_tu'  => 'nullable|date_format:Y-m-d',
+            'ngay_bao_duong_den' => 'nullable|date_format:Y-m-d',
+        ])->valid();
     }
 
     /**

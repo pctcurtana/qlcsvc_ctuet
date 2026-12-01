@@ -32,7 +32,7 @@ class ThietBiExport implements WithMultipleSheets
     {
         return [
             new ThietBiChiTietSheet($this->queryChiTiet, $this->thongTin),
-            new ThietBiTongHopSheet($this->queryTongHop, $this->tongCong, $this->thongTin),
+            new ThietBiTongHopSheet($this->queryTongHop, $this->thongTin, ['TỔNG CỘNG' => $this->tongCong]),
         ];
     }
 }

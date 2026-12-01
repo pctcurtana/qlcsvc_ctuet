@@ -5,27 +5,9 @@ namespace App\Exports\Columns;
 use App\Models\ThietBi;
 use Carbon\Carbon;
 
-/**
- * Định nghĩa cột của file xuất Thiết bị. Thêm cột = thêm 1 dòng.
- *
- * Mỗi cột: key (thuộc tính lấy giá trị, đi qua được quan hệ: 'phong.ten_phong'), tiêu đề, nhóm,
- * kiểu (text | so | nam | so_le | tien | ngay), độ rộng, và hàm lấy giá trị ($dong, $stt) nếu không lấy thẳng theo key.
- */
-class ThietBiColumns
+/** Cột của file xuất Thiết bị. Thêm cột = thêm 1 dòng. */
+class ThietBiColumns extends BoCot
 {
-    const MAU_NHOM = [
-        'Định danh'          => '1F4E79',
-        'Vị trí'             => '2E75B6',
-        'Thông tin mua'      => '548235',
-        'Tình trạng'         => 'BF8F00',
-        'Bảo dưỡng'          => 'C55A11',
-        'Lịch sử vận hành'   => '7030A0',
-        'Chi tiết'           => '595959',
-        'Thiết bị'           => '1F4E79',
-        'Số lượng'           => '548235',
-        'Giá trị'            => 'BF8F00',
-    ];
-
     public static function chiTiet(): array
     {
         $homNay = now('Asia/Ho_Chi_Minh');
@@ -115,17 +97,5 @@ class ThietBiColumns
     private static function loai($dong): string
     {
         return ThietBi::LOAI[$dong->loai_thiet_bi] ?? $dong->loai_thiet_bi;
-    }
-
-    private static function cot(string $key, string $tieuDe, string $nhom, string $kieu, int $rong, ?callable $lay = null): array
-    {
-        return [
-            'key'     => $key,
-            'tieu_de' => $tieuDe,
-            'nhom'    => $nhom,
-            'kieu'    => $kieu,
-            'rong'    => $rong,
-            'lay'     => $lay ?? fn ($dong) => data_get($dong, $key),
-        ];
     }
 }

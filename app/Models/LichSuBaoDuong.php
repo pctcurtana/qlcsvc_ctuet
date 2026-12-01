@@ -11,6 +11,24 @@ class LichSuBaoDuong extends Model
 
     protected $table = 'lich_su_bao_duongs';
 
+    /** Nhãn tiếng Việt, khớp với giao diện */
+    const LOAI = [
+        'dinh_ky'  => 'Định kỳ',
+        'sua_chua' => 'Sửa chữa',
+        'thay_the' => 'Thay thế',
+    ];
+
+    const HINH_THUC = [
+        'dot_xuat'         => 'Sửa chữa đột xuất',
+        'dinh_ky_kiem_tra' => 'Sửa chữa kiểm tra định kỳ',
+    ];
+
+    const TRANG_THAI = [
+        'hoan_thanh'     => 'Hoàn thành',
+        'dang_thuc_hien' => 'Đang thực hiện',
+        'chua_thuc_hien' => 'Chưa thực hiện',
+    ];
+
     protected $fillable = [
         'thiet_bi_id',
         'ngay_bao_duong',

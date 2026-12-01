@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import MainLayout from '../Layout/MainLayout';
 import {
     Table, Button, Space, Card, Row, Col, message, Select, Tag, Skeleton,
-    Modal, Typography, Statistic, Badge, Tooltip, Descriptions, Input
+    Modal, Typography, Statistic, Badge, Tooltip, Descriptions, Input, DatePicker
 } from 'antd';
 import {
     PlusOutlined,
@@ -14,14 +14,27 @@ import {
     DollarOutlined,
     HistoryOutlined,
     SearchOutlined,
+    FileExcelOutlined,
 } from '@ant-design/icons';
 import { Link, router, Head } from '@inertiajs/react';
 import dayjs from 'dayjs';
+import quarterOfYear from 'dayjs/plugin/quarterOfYear';
 import usePermission from '../../hooks/usePermission';
 import KpiCard from '../Common/KpiCard';
 import boParamRong from '../../utils/boParamRong';
 
 const { Text, Title } = Typography;
+const { RangePicker } = DatePicker;
+
+dayjs.extend(quarterOfYear);
+
+// Trọn kỳ (tháng/quý/năm) chứa ngày d
+const tronKy = (d, donVi) => [d.startOf(donVi), d.endOf(donVi)];
+
+const thamSoNgay = (range) => ({
+    ngay_bao_duong_tu: range?.[0]?.format('YYYY-MM-DD'),
+    ngay_bao_duong_den: range?.[1]?.format('YYYY-MM-DD'),
+});
 
 const LOAI_BD_MAP = {
     'dinh_ky': { color: 'blue', label: 'Định kỳ' },
@@ -40,6 +53,9 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
     const [search, setSearch] = useState(filters.search || '');
     const [loaiFilter, setLoaiFilter] = useState(filters.loai_bao_duong || '');
     const [trangThaiFilter, setTrangThaiFilter] = useState(filters.trang_thai || '');
+    const [dateRange, setDateRange] = useState(
+        [filters.ngay_bao_duong_tu, filters.ngay_bao_duong_den].map((d) => (d ? dayjs(d) : null))
+    );
     const [loading, setLoading] = useState(true);
     const [detailModal, setDetailModal] = useState(null);
 
@@ -52,6 +68,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
             search,
             loai_bao_duong: loaiFilter,
             trang_thai: trangThaiFilter,
+            ...thamSoNgay(dateRange),
             per_page: lichSuBaoDuongs.per_page,
             ...overrides,
         }), {
@@ -75,10 +92,21 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
         doFilter({ trang_thai: value });
     };
 
+    const handleDateRange = (range) => {
+        setDateRange(range);
+        doFilter(thamSoNgay(range));
+    };
+
+    // Dùng filters (bộ lọc đã áp dụng cho danh sách), không dùng state: chữ đang gõ dở chưa được lọc
+    const handleExport = () => {
+        window.location.href = `/lich-su-bao-duong/export?${new URLSearchParams(boParamRong(filters))}`;
+    };
+
     const handleReset = () => {
         setSearch('');
         setLoaiFilter('');
         setTrangThaiFilter('');
+        setDateRange(null);
         router.get('/lich-su-bao-duong');
     };
 
@@ -246,13 +274,30 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 </Link>
                             </Col>
                         )}
+                        {perm.can_export && (
+                            <Col>
+                                <Button
+                                    icon={<FileExcelOutlined />}
+                                    size="large"
+                                    onClick={handleExport}
+                                    style={{
+                                        background: '#217346',
+                                        borderColor: '#217346',
+                                        color: '#fff',
+                                        fontWeight: 600,
+                                    }}
+                                >
+                                    Xuất Excel
+                                </Button>
+                            </Col>
+                        )}
                     </Row>
                 </Card>
 
                 {/* Filters */}
                 <Card>
                     <Row gutter={[16, 16]}>
-                        <Col xs={24} sm={12} md={7}>
+                        <Col xs={24} sm={12} md={6}>
                             <Input
                                 placeholder="Tìm kiếm mã TB, tên TB, serial..."
                                 allowClear
@@ -266,7 +311,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 style={{ width: '100%' }}
                             />
                         </Col>
-                        <Col xs={24} sm={12} md={5}>
+                        <Col xs={24} sm={12} md={4}>
                             <Select
                                 placeholder="Lọc theo loại"
                                 size="large"
@@ -277,7 +322,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 options={Object.entries(LOAI_BD_MAP).map(([k, v]) => ({ value: k, label: v.label }))}
                             />
                         </Col>
-                        <Col xs={24} sm={12} md={5}>
+                        <Col xs={24} sm={12} md={4}>
                             <Select
                                 placeholder="Lọc theo trạng thái"
                                 size="large"
@@ -286,6 +331,22 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 value={trangThaiFilter || undefined}
                                 onChange={handleTrangThaiFilter}
                                 options={Object.entries(TRANG_THAI_MAP).map(([k, v]) => ({ value: k, label: v.label }))}
+                            />
+                        </Col>
+                        <Col xs={24} sm={12} md={7}>
+                            <RangePicker
+                                size="large"
+                                style={{ width: '100%' }}
+                                placeholder={['Từ ngày', 'Đến ngày']}
+                                format="DD/MM/YYYY"
+                                value={dateRange}
+                                onChange={handleDateRange}
+                                presets={[
+                                    { label: 'Tháng này', value: tronKy(dayjs(), 'month') },
+                                    { label: 'Quý này', value: tronKy(dayjs(), 'quarter') },
+                                    { label: 'Năm nay', value: tronKy(dayjs(), 'year') },
+                                    { label: 'Năm trước', value: tronKy(dayjs().subtract(1, 'year'), 'year') },
+                                ]}
                             />
                         </Col>
                         <Col>

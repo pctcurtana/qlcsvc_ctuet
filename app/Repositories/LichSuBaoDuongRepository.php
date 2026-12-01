@@ -6,6 +6,7 @@ use App\Contracts\Repositories\LichSuBaoDuongRepositoryInterface;
 use App\Models\LichSuBaoDuong;
 use App\Models\ThietBi;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class LichSuBaoDuongRepository implements LichSuBaoDuongRepositoryInterface
@@ -30,8 +31,41 @@ class LichSuBaoDuongRepository implements LichSuBaoDuongRepositoryInterface
      */
     public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
-        $query = $this->model->query()
-            ->with(['thietBi.phong.khuNha.coSo', 'dotKiemTraThietBi']);
+        return $this->queryDanhSach($filters)->paginate($perPage);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function queryDanhSach(array $filters = []): Builder
+    {
+        // Sắp xếp: ngày bảo dưỡng giảm dần + tie-break theo thời gian tạo mới nhất (id: để chunk/phân trang không lặp, sót dòng)
+        return $this->queryLoc($filters)
+            ->with(['thietBi.phong.khuNha.coSo', 'dotKiemTraThietBi'])
+            ->orderBy('ngay_bao_duong', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function tongHopChiPhi(array $filters = []): array
+    {
+        return (array) $this->queryLoc($filters)
+            ->selectRaw("COUNT(*) as so_phieu,
+                COALESCE(SUM(chi_phi), 0) as tat_ca,
+                COALESCE(SUM(CASE WHEN trang_thai = 'hoan_thanh' THEN chi_phi END), 0) as hoan_thanh")
+            ->toBase()
+            ->first();
+    }
+
+    /**
+     * Bộ lọc dùng chung cho trang danh sách và file xuất Excel.
+     */
+    private function queryLoc(array $filters): Builder
+    {
+        $query = $this->model->query();
 
         // Filter by search
         if (isset($filters['search']) && !empty($filters['search'])) {
@@ -62,11 +96,15 @@ class LichSuBaoDuongRepository implements LichSuBaoDuongRepositoryInterface
             $query->where('trang_thai', $filters['trang_thai']);
         }
 
-        // Sắp xếp: ngày bảo dưỡng giảm dần + tie-break theo thời gian tạo mới nhất
-        return $query
-            ->orderBy('ngay_bao_duong', 'desc')
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+        // Filter by ngay_bao_duong
+        if (!empty($filters['ngay_bao_duong_tu'])) {
+            $query->where('ngay_bao_duong', '>=', $filters['ngay_bao_duong_tu']);
+        }
+        if (!empty($filters['ngay_bao_duong_den'])) {
+            $query->where('ngay_bao_duong', '<=', $filters['ngay_bao_duong_den']);
+        }
+
+        return $query;
     }
 
     /**

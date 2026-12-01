@@ -152,6 +152,9 @@ Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::middleware('permission:lich-su-bao-duong,can_view')->group(function () {
         Route::get('/lich-su-bao-duong', [LichSuBaoDuongController::class, 'index'])->name('lich-su-bao-duong.index');
     });
+    Route::middleware('permission:lich-su-bao-duong,can_export')->group(function () {
+        Route::get('/lich-su-bao-duong/export', [LichSuBaoDuongController::class, 'export'])->name('lich-su-bao-duong.export');
+    });
     Route::middleware('permission:lich-su-bao-duong,can_edit')->group(function () {
         Route::get('/lich-su-bao-duong/{lich_su_bao_duong}/edit', [LichSuBaoDuongController::class, 'edit'])->name('lich-su-bao-duong.edit');
         Route::put('/lich-su-bao-duong/{lich_su_bao_duong}', [LichSuBaoDuongController::class, 'update'])->name('lich-su-bao-duong.update');

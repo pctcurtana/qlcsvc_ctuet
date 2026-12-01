@@ -4,6 +4,7 @@ namespace App\Contracts\Repositories;
 
 use App\Models\LichSuBaoDuong;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 interface LichSuBaoDuongRepositoryInterface
@@ -16,6 +17,22 @@ interface LichSuBaoDuongRepositoryInterface
      * @return LengthAwarePaginator
      */
     public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator;
+
+    /**
+     * Query danh sách theo bộ lọc, đã sắp xếp và nạp sẵn quan hệ: dùng cho phân trang và xuất Excel
+     *
+     * @param array $filters
+     * @return Builder
+     */
+    public function queryDanhSach(array $filters = []): Builder;
+
+    /**
+     * Số phiếu và tổng chi phí (tất cả / đã hoàn thành) theo bộ lọc
+     *
+     * @param array $filters
+     * @return array{so_phieu: int, tat_ca: string, hoan_thanh: string}
+     */
+    public function tongHopChiPhi(array $filters = []): array;
 
     /**
      * Lấy tất cả lịch sử bảo dưỡng

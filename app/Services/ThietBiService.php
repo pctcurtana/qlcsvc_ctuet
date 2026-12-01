@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Contracts\Repositories\ThietBiRepositoryInterface;
 use App\Contracts\Services\ThietBiServiceInterface;
 use App\Exceptions\ServiceException;
+use App\Exports\Sheets\BangDuLieuSheet;
 use App\Exports\ThietBiExport;
 use App\Models\BaoCaoSuCo;
 use App\Models\CoSo;
@@ -20,9 +21,6 @@ use App\Services\ThongKeSnapshotService;
 
 class ThietBiService
 {
-    /** Số dòng tối đa mỗi lần xuất Excel (tải trực tiếp, không qua queue) */
-    const GIOI_HAN_XUAT = 10000;
-
     /**
      * @var ThietBiRepositoryInterface
      */
@@ -53,24 +51,13 @@ class ThietBiService
      */
     public function taoFileXuat(array $filters, User $nguoiXuat): ThietBiExport
     {
-        $soDong = $this->thietBiRepository->demTheoBoLoc($filters);
-        if ($soDong > self::GIOI_HAN_XUAT) {
-            $so = fn ($n) => number_format($n, 0, ',', '.');
-            throw new ServiceException(
-                "Có {$so($soDong)} thiết bị khớp bộ lọc, vượt giới hạn {$so(self::GIOI_HAN_XUAT)} dòng mỗi lần xuất. Vui lòng lọc bớt (theo cơ sở, phòng, loại...) rồi xuất lại.",
-                422
-            );
-        }
+        BangDuLieuSheet::kiemTraGioiHan($this->thietBiRepository->demTheoBoLoc($filters), 'thiết bị', 'theo cơ sở, phòng, loại...');
 
         return new ThietBiExport(
             $this->thietBiRepository->queryXuatChiTiet($filters),
             $this->thietBiRepository->queryXuatTongHop($filters),
             $this->thietBiRepository->tongCongXuat($filters),
-            [
-                'Ngày xuất: ' . now('Asia/Ho_Chi_Minh')->format('H:i d/m/Y'),
-                'Người xuất: ' . $nguoiXuat->name,
-                'Bộ lọc: ' . $this->moTaBoLoc($filters),
-            ]
+            BangDuLieuSheet::thongTinXuat($nguoiXuat, $this->moTaBoLoc($filters))
         );
     }
 

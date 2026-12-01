@@ -5,7 +5,11 @@ namespace App\Services;
 use App\Contracts\Repositories\LichSuBaoDuongRepositoryInterface;
 use App\Contracts\Repositories\ThietBiRepositoryInterface;
 use App\Contracts\Services\LichSuBaoDuongServiceInterface;
+use App\Exports\Sheets\BangDuLieuSheet;
+use App\Exports\Sheets\LichSuBaoDuongSheet;
 use App\Models\LichSuBaoDuong;
+use App\Models\ThietBi;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +54,59 @@ class LichSuBaoDuongService
     public function getAllPaginated(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
         return $this->lichSuBaoDuongRepository->paginate($filters, $perPage);
+    }
+
+    /**
+     * Dựng file Excel lịch sử bảo dưỡng theo bộ lọc của trang danh sách.
+     *
+     * @throws \App\Exceptions\ServiceException nếu vượt giới hạn số dòng
+     */
+    public function taoFileXuat(array $filters, User $nguoiXuat): LichSuBaoDuongSheet
+    {
+        $tong = $this->lichSuBaoDuongRepository->tongHopChiPhi($filters);
+        BangDuLieuSheet::kiemTraGioiHan($tong['so_phieu'], 'phiếu', 'theo khoảng ngày, loại, trạng thái...');
+
+        return new LichSuBaoDuongSheet(
+            $this->lichSuBaoDuongRepository->queryDanhSach($filters),
+            BangDuLieuSheet::thongTinXuat($nguoiXuat, $this->moTaBoLoc($filters)),
+            [
+                'Tổng chi phí phiếu đã hoàn thành' => ['chi_phi' => $tong['hoan_thanh']],
+                'Tổng tất cả phiếu trong file'     => ['chi_phi' => $tong['tat_ca']],
+            ]
+        );
+    }
+
+    /** Bộ lọc đang áp dụng, dạng chữ để ghi vào đầu file xuất. */
+    private function moTaBoLoc(array $filters): string
+    {
+        $ngay = fn ($key) => empty($filters[$key]) ? null : Carbon::parse($filters[$key])->format('d/m/Y');
+        $tu   = $ngay('ngay_bao_duong_tu');
+        $den  = $ngay('ngay_bao_duong_den');
+
+        if ($tu && $den) {
+            $khoang = "{$tu} - {$den}";
+        } elseif ($tu) {
+            $khoang = "từ {$tu}";
+        } else {
+            $khoang = $den ? "đến {$den}" : 'tất cả';
+        }
+
+        $moTa = ["Ngày bảo dưỡng: {$khoang}"];
+        if (!empty($filters['search'])) {
+            $moTa[] = "Từ khoá \"{$filters['search']}\"";
+        }
+        if (!empty($filters['thiet_bi_id'])) {
+            $thietBi = ThietBi::find($filters['thiet_bi_id']);
+            $moTa[] = 'Thiết bị: ' . ($thietBi ? "{$thietBi->ma_thiet_bi} - {$thietBi->ten_thiet_bi}" : 'không tồn tại');
+        }
+        if (!empty($filters['loai_bao_duong'])) {
+            $moTa[] = 'Loại: ' . (LichSuBaoDuong::LOAI[$filters['loai_bao_duong']] ?? $filters['loai_bao_duong']);
+        }
+        if (!empty($filters['trang_thai'])) {
+            $moTa[] = 'Trạng thái: ' . (LichSuBaoDuong::TRANG_THAI[$filters['trang_thai']] ?? $filters['trang_thai']);
+        }
+
+        return implode('; ', $moTa);
     }
 
     /**
