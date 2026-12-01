@@ -9,7 +9,6 @@ import {
     ReloadOutlined,
     EyeOutlined,
     ToolOutlined,
-    CheckCircleOutlined,
     SyncOutlined,
     DollarOutlined,
     HistoryOutlined,
@@ -22,6 +21,7 @@ import quarterOfYear from 'dayjs/plugin/quarterOfYear';
 import usePermission from '../../hooks/usePermission';
 import KpiCard from '../Common/KpiCard';
 import boParamRong from '../../utils/boParamRong';
+import { LOAI_BAO_DUONG, TRANG_THAI_BAO_DUONG, thanhOptions } from '../../constants/baoDuong';
 
 const { Text, Title } = Typography;
 const { RangePicker } = DatePicker;
@@ -35,18 +35,6 @@ const thamSoNgay = (range) => ({
     ngay_bao_duong_tu: range?.[0]?.format('YYYY-MM-DD'),
     ngay_bao_duong_den: range?.[1]?.format('YYYY-MM-DD'),
 });
-
-const LOAI_BD_MAP = {
-    'dinh_ky': { color: 'blue', label: 'Định kỳ' },
-    'sua_chua': { color: 'orange', label: 'Sửa chữa' },
-    'thay_the': { color: 'red', label: 'Thay thế' },
-};
-
-const TRANG_THAI_MAP = {
-    'hoan_thanh': { color: 'green', label: 'Hoàn thành', icon: <CheckCircleOutlined /> },
-    'dang_thuc_hien': { color: 'blue', label: 'Đang thực hiện', icon: <SyncOutlined spin /> },
-    'chua_thuc_hien': { color: 'orange', label: 'Chưa thực hiện', icon: <HistoryOutlined /> },
-};
 
 const Index = ({ lichSuBaoDuongs, filters, stats }) => {
     const perm = usePermission('lich-su-bao-duong');
@@ -171,10 +159,10 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
             title: 'Loại',
             dataIndex: 'loai_bao_duong',
             key: 'loai_bao_duong',
-            width: 110,
+            width: 160,
             align: 'center',
             render: (loai) => {
-                const m = LOAI_BD_MAP[loai] ?? { color: 'default', label: loai };
+                const m = LOAI_BAO_DUONG[loai] ?? { color: 'default', label: loai };
                 return <Tag color={m.color}>{m.label}</Tag>;
             },
         },
@@ -185,7 +173,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
             width: 140,
             align: 'center',
             render: (trangThai) => {
-                const m = TRANG_THAI_MAP[trangThai] ?? { color: 'default', label: trangThai };
+                const m = TRANG_THAI_BAO_DUONG[trangThai] ?? { color: 'default', label: trangThai };
                 return <Badge color={m.color} text={m.label} />;
             },
         },
@@ -217,13 +205,13 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
             icon: <HistoryOutlined />
         },
         {
-            title: 'Bảo dưỡng định kỳ',
+            title: LOAI_BAO_DUONG.dinh_ky.label,
             value: stats?.dinh_ky ?? 0,
             color: '#1890ff',
             icon: <SyncOutlined />
         },
         {
-            title: 'Sửa chữa',
+            title: LOAI_BAO_DUONG.sua_chua.label,
             value: stats?.sua_chua ?? 0,
             color: '#fa8c16',
             icon: <ToolOutlined />
@@ -319,7 +307,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 allowClear
                                 value={loaiFilter || undefined}
                                 onChange={handleLoaiFilter}
-                                options={Object.entries(LOAI_BD_MAP).map(([k, v]) => ({ value: k, label: v.label }))}
+                                options={thanhOptions(LOAI_BAO_DUONG)}
                             />
                         </Col>
                         <Col xs={24} sm={12} md={4}>
@@ -330,7 +318,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 allowClear
                                 value={trangThaiFilter || undefined}
                                 onChange={handleTrangThaiFilter}
-                                options={Object.entries(TRANG_THAI_MAP).map(([k, v]) => ({ value: k, label: v.label }))}
+                                options={thanhOptions(TRANG_THAI_BAO_DUONG)}
                             />
                         </Col>
                         <Col xs={24} sm={12} md={7}>
@@ -366,7 +354,7 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                             columns={columns}
                             dataSource={lichSuBaoDuongs.data}
                             rowKey="id"
-                            scroll={{ x: 820 }}
+                            scroll={{ x: 870 }}
                             size="middle"
                             tableLayout="fixed"
                             pagination={{
@@ -404,8 +392,8 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                 <Text strong>{formatDate(detailModal.ngay_bao_duong)}</Text>
                             </Descriptions.Item>
                             <Descriptions.Item label="Loại bảo dưỡng" span={1}>
-                                <Tag color={LOAI_BD_MAP[detailModal.loai_bao_duong]?.color}>
-                                    {LOAI_BD_MAP[detailModal.loai_bao_duong]?.label}
+                                <Tag color={LOAI_BAO_DUONG[detailModal.loai_bao_duong]?.color}>
+                                    {LOAI_BAO_DUONG[detailModal.loai_bao_duong]?.label}
                                 </Tag>
                             </Descriptions.Item>
                             <Descriptions.Item label="Thiết bị" span={2}>
@@ -432,8 +420,8 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                             </Descriptions.Item>
                             <Descriptions.Item label="Trạng thái" span={1}>
                                 <Badge
-                                    color={TRANG_THAI_MAP[detailModal.trang_thai]?.color}
-                                    text={TRANG_THAI_MAP[detailModal.trang_thai]?.label}
+                                    color={TRANG_THAI_BAO_DUONG[detailModal.trang_thai]?.color}
+                                    text={TRANG_THAI_BAO_DUONG[detailModal.trang_thai]?.label}
                                 />
                             </Descriptions.Item>
                             <Descriptions.Item label="Người thực hiện" span={1}>

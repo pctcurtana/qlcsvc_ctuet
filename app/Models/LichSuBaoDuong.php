@@ -11,11 +11,11 @@ class LichSuBaoDuong extends Model
 
     protected $table = 'lich_su_bao_duongs';
 
-    /** Nhãn tiếng Việt, khớp với giao diện */
+    /** Nhãn tiếng Việt, khớp với resources/js/constants/baoDuong.js: sửa thì sửa cả hai */
     const LOAI = [
-        'dinh_ky'  => 'Định kỳ',
+        'dinh_ky'  => 'Bảo dưỡng định kỳ',
         'sua_chua' => 'Sửa chữa',
-        'thay_the' => 'Thay thế',
+        'thay_the' => 'Thay thế linh kiện',
     ];
 
     const HINH_THUC = [

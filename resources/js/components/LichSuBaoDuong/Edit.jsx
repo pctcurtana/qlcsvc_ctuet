@@ -4,6 +4,7 @@ import { Form, Input, InputNumber, Button, Card, Space, Select, message, Row, Co
 import { SaveOutlined, RollbackOutlined } from '@ant-design/icons';
 import { router, Link } from '@inertiajs/react';
 import dayjs from 'dayjs';
+import { LOAI_BAO_DUONG, TRANG_THAI_BAO_DUONG, thanhOptions } from '../../constants/baoDuong';
 
 const { TextArea } = Input;
 
@@ -92,11 +93,7 @@ const Edit = ({ lichSuBaoDuong, thietBis }) => {
                                     { required: true, message: 'Vui lòng chọn loại bảo dưỡng!' },
                                 ]}
                             >
-                                <Select size="large" placeholder="Chọn loại bảo dưỡng">
-                                    <Select.Option value="dinh_ky">Định kỳ</Select.Option>
-                                    <Select.Option value="sua_chua">Sửa chữa</Select.Option>
-                                    <Select.Option value="thay_the">Thay thế</Select.Option>
-                                </Select>
+                                <Select size="large" placeholder="Chọn loại bảo dưỡng" options={thanhOptions(LOAI_BAO_DUONG)} />
                             </Form.Item>
                         </Col>
 
@@ -124,11 +121,7 @@ const Edit = ({ lichSuBaoDuong, thietBis }) => {
                                     { required: true, message: 'Vui lòng chọn trạng thái!' },
                                 ]}
                             >
-                                <Select size="large">
-                                    <Select.Option value="hoan_thanh">Hoàn thành</Select.Option>
-                                    <Select.Option value="dang_thuc_hien">Đang thực hiện</Select.Option>
-                                    <Select.Option value="chua_thuc_hien">Chưa thực hiện</Select.Option>
-                                </Select>
+                                <Select size="large" options={thanhOptions(TRANG_THAI_BAO_DUONG)} />
                             </Form.Item>
                         </Col>
                     </Row>

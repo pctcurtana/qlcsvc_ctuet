@@ -11,6 +11,7 @@ import {
     UserOutlined, CheckCircleOutlined, HistoryOutlined, SyncOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { HINH_THUC_SUA_CHUA, LOAI_BAO_DUONG, thanhOptions } from '../../constants/baoDuong';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -24,16 +25,6 @@ const TRANG_THAI_TB_LABELS = {
 const TRANG_THAI_SUA_CHUA = [
     { value: 'dang_sua_chua', label: 'Đang sửa chữa', color: 'blue', icon: <SyncOutlined spin /> },
     { value: 'hoan_thanh', label: 'Hoàn thành', color: 'green', icon: <CheckCircleOutlined /> },
-];
-
-const LOAI_SUA_CHUA = [
-    { value: 'sua_chua', label: 'Sửa chữa' },
-    { value: 'thay_the', label: 'Thay thế linh kiện' },
-    { value: 'dinh_ky', label: 'Bảo dưỡng định kỳ' },
-];
-const HINH_THUC_SUA_CHUA = [
-    { value: 'dot_xuat', label: 'Sửa chữa đột xuất' },
-    { value: 'dinh_ky_kiem_tra', label: 'Sửa chữa kiểm tra định kỳ' },
 ];
 
 const extractNoiDungParts = (noiDung = '') => {
@@ -50,7 +41,7 @@ const ngayVN = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/')
 
 const SuaChuaForm = ({ thietBi, soLanSuaChua, token, lichSuDangSuaChua, coPhienDangSua, dotDangMo }) => {
     // Không có đợt đang mở → khoá "định kỳ" để không phải điền xong mới bị từ chối (#27)
-    const hinhThucOptions = HINH_THUC_SUA_CHUA.map((o) => (
+    const hinhThucOptions = thanhOptions(HINH_THUC_SUA_CHUA).map((o) => (
         o.value === 'dinh_ky_kiem_tra' && !dotDangMo
             ? { ...o, disabled: true, label: `${o.label} (không có đợt đang mở)` }
             : o
@@ -343,7 +334,7 @@ const SuaChuaForm = ({ thietBi, soLanSuaChua, token, lichSuDangSuaChua, coPhienD
                                             size="large"
                                             placeholder="Chọn loại sửa chữa"
                                             style={{ borderRadius: 10 }}
-                                            options={LOAI_SUA_CHUA}
+                                            options={thanhOptions(LOAI_BAO_DUONG)}
                                         />
                                     </Form.Item>
                                 </Col>

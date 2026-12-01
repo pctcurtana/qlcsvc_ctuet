@@ -8,6 +8,7 @@ use App\Services\ThietBiService;
 use App\Services\DotKiemTraThietBiService;
 use App\Http\Requests\BaoCaoSuCo\StoreBaoCaoSuCoRequest;
 use App\Exports\BaoCaoSuCoExport;
+use App\Models\LichSuBaoDuong;
 use App\Models\Phong;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -133,7 +134,7 @@ class BaoCaoSuCoController extends Controller
             $activeDot = $this->dotKiemTraService->getActiveDot();
             if (!$activeDot) {
                 return back()->withErrors([
-                    'hinh_thuc_sua_chua' => 'Hiện không có đợt kiểm tra định kỳ nào đang mở (chưa bật hoặc đã hết hạn). Vui lòng chọn "Sửa chữa đột xuất" hoặc nhờ quản trị viên mở đợt.',
+                    'hinh_thuc_sua_chua' => 'Hiện không có đợt kiểm tra định kỳ nào đang mở (chưa bật hoặc đã hết hạn). Vui lòng chọn "' . LichSuBaoDuong::HINH_THUC['dot_xuat'] . '" hoặc nhờ quản trị viên mở đợt.',
                 ])->withInput();
             }
             $dotKiemTraThietBiId = $activeDot->id;
