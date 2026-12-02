@@ -17,6 +17,9 @@ return [
 
     'default' => env('CACHE_DRIVER', 'file'),
 
+    // Store cho middleware throttle (RateLimiter). Tách khỏi Redis để Redis tắt thì đăng nhập/route có throttle không bị 500.
+    'limiter' => env('CACHE_LIMITER', 'file'),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores
