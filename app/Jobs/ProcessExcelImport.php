@@ -190,7 +190,8 @@ class ProcessExcelImport implements ShouldQueue
 
         try {
             $import = Import::find($this->importId);
-            if ($import) {
+            // Job bị Laravel đánh hỏng muộn (vượt tries) sau khi import đã xong: không ghi đè kết quả
+            if ($import && $import->status !== 'completed') {
                 $import->update([
                     'status'        => 'failed',
                     'error_message' => $exception->getMessage(),

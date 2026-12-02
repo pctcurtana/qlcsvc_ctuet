@@ -9,8 +9,8 @@ Ghi lại những gì đã làm, vì sao làm như vậy, và sửa ở đâu n�
 | 3 | Lịch sử bảo dưỡng: lọc khoảng ngày + xuất Excel | `d3f0997` |
 | 4 | Thống nhất nhãn bảo dưỡng | `131c5d8` (bản đầu là `4380f98`, đã sửa lời nhắn commit) |
 | 5 | Hình thức sửa chữa suy ra từ đợt kiểm tra | `36a1946` |
-| 6 | Ghi chú vận hành: queue import | không đổi code |
-| 7 | Múi giờ (chấp nhận lỗi lúc 0h–7h), sửa giờ in ra và ô Thiết bị | chưa commit lúc viết mục này |
+| 6 | Queue import: cách chạy worker, sửa job bị đẩy lặp | chưa commit lúc viết mục này |
+| 7 | Múi giờ (chấp nhận lỗi lúc 0h–7h), sửa giờ in ra và ô Thiết bị | `459b321` |
 | 8 | Việc còn tồn | — |
 
 Không phần nào có migration.
@@ -174,7 +174,9 @@ Chạy trên DB tạm (đã xoá), gọi qua route thật: chọn đợt hợp l
 
 ---
 
-## 6. Ghi chú vận hành: import quay mãi không xong
+## 6. Queue import
+
+### Import quay mãi không xong
 
 Job import nằm ở hàng đợi `imports`. `php artisan queue:work` chỉ nghe `default` nên không bao giờ thấy job. Chạy đúng:
 
@@ -183,6 +185,22 @@ php artisan queue:work --queue=imports,default --timeout=3600
 ```
 
 Cần bật cả Redis và MySQL. Hai chức năng xuất Excel ở mục 2 và 3 **không** dùng queue.
+
+### Job import bị đẩy lặp (đã sửa)
+
+**Lỗi:** `Import::cleanupStaleImports()` coi import `pending` quá 30 giây là kẹt, đặt lại `pending` rồi đẩy thêm job. Import vốn đã `pending` nên lệnh `update()` không đổi gì; Laravel không ghi xuống DB, `updated_at` đứng yên, và lần gọi nào cũng đẩy thêm một job. Hàm này chạy mỗi lần mở trang có nút Import, mở Lịch sử import, và mỗi 60 giây ở mọi worker. Khi worker tắt hoặc nghe sai hàng đợi, job dồn lên (lần 01/12: 18 job trong 10 phút). Không nhập trùng vì job nhận việc nguyên tử, các bản trùng tự bỏ qua.
+
+Đẩy lại job cũng không giúp gì: job gốc vẫn nằm trong hàng đợi, chỉ là chưa có worker nhận.
+
+**Lỗi đi kèm:** import `processing` quá 3.660 giây bị đặt lại và đẩy job mới, va với `$tries = 1`. Khi worker lấy lại job cũ, Laravel đánh hỏng nó và gọi `failed()`, mà `failed()` ghi `failed` cả khi import đã `completed`.
+
+**Cách sửa:**
+- `cleanupStaleImports()` không đẩy lại job nữa, chỉ đánh dấu thất bại: `pending` quá 2 giờ ("chưa có worker xử lý"), `processing` quá 3.660 giây ("worker dừng giữa chừng"). Có xoá file tạm.
+- `ProcessExcelImport::failed()` không ghi đè import đã `completed`.
+
+**Đánh đổi:** nếu Redis làm mất job (hiếm), import chờ 2 giờ rồi báo thất bại để import lại, thay vì tự đẩy lại.
+
+**Đã kiểm tra** (DB tạm và Redis DB riêng, đã xoá): gọi dọn dẹp 10 lần không đẩy job nào; pending quá 2 giờ và processing quá 3.660 giây thành `failed`; `failed()` không đụng import đã xong; chạy đầu cuối với worker thật: lúc worker tắt gọi `/imports/status` 5 lần vẫn chỉ 1 job, bật worker thì import xong.
 
 ---
 
@@ -216,7 +234,6 @@ git grep -nE "before_or_equal:today|now\(\)->toDateString|whereDate\(.*now\(\)|w
 
 | Việc | Ghi chú |
 |---|---|
-| Job import bị đẩy lặp | `Import::cleanupStaleImports()`: phiên `pending` không đổi `updated_at` nên cứ bị đẩy lại. Không nhập trùng, chỉ làm dồn hàng đợi |
 | Xoá cột `hinh_thuc_sua_chua` | Chỉ khi không cần nhãn "(đợt đã bị xoá)" nữa |
 | Cột `lich_su_bao_duongs.dot_bao_cao_id` | Không chỗ nào ghi, có thể dọn |
 | `memory_limit` production | Xuất gần 10.000 thiết bị cần khoảng 250 MB; nếu đang là 128 MB thì nên nâng lên 512 MB |

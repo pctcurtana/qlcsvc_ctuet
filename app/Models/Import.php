@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Jobs\ProcessExcelImport;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
@@ -45,66 +44,37 @@ class Import extends Model
     }
 
     /**
-     * Dọn dẹp các import bị kẹt:
-     * - Import processing/pending > 2 giờ → đánh dấu failed (không thể recovery).
-     * - Import pending > 30 giây, hoặc processing quá timeout của job (nhưng < 2 giờ) → reset về pending và re-dispatch job.
+     * Đánh dấu thất bại các import bị kẹt:
+     * - pending quá 2 giờ: chưa có worker nhận job.
+     * - processing quá timeout của job: worker dừng giữa chừng (job có tries = 1, không chạy lại).
      *
-     * Được gọi từ Controller trước khi hiển thị trạng thái import.
+     * Không đẩy lại job: job đang chờ vẫn nằm trong hàng đợi, đẩy lại chỉ tạo bản trùng.
+     * Được gọi trước khi hiển thị trạng thái import và trong vòng lặp của worker.
      */
     public static function cleanupStaleImports()
     {
-        // 1. Import kẹt quá 2 giờ → đánh dấu failed
-        $expiredImports = self::whereIn('status', ['pending', 'processing'])
-            ->where('updated_at', '<=', now()->subSeconds(7200))
+        $biKet = self::where(function ($q) {
+                $q->where('status', 'pending')->where('updated_at', '<=', now()->subSeconds(7200));
+            })
+            ->orWhere(function ($q) {
+                $q->where('status', 'processing')
+                  ->where('updated_at', '<=', now()->subSeconds(3660)); // = ProcessExcelImport::$timeout (3600) + 60
+            })
             ->get();
 
-        foreach ($expiredImports as $import) {
+        foreach ($biKet as $import) {
             $import->update([
                 'status'        => 'failed',
-                'error_message' => 'Tiến trình import bị hủy do worker bị gián đoạn quá lâu (hơn 2 giờ). Vui lòng import lại.',
+                'error_message' => $import->status === 'pending'
+                    ? 'Tiến trình import bị hủy do chưa có worker xử lý sau 2 giờ. Vui lòng kiểm tra worker rồi import lại.'
+                    : 'Worker dừng giữa chừng khi đang import. Vui lòng import lại.',
             ]);
 
-            // Xóa file tạm
             if (Storage::disk('local')->exists($import->file_path)) {
                 Storage::disk('local')->delete($import->file_path);
             }
 
-            Log::warning("cleanupStaleImports: Import #{$import->id} quá 2 giờ, đánh dấu failed.");
-        }
-
-        // 2. Khôi phục (re-dispatch), chỉ khi chắc chắn job không còn chạy:
-        //    - pending > 30 giây: job chưa được worker nhận (job trùng sẽ bị chặn trong handle()).
-        //    - processing > thời gian timeout của job: worker đã chết giữa chừng.
-        $staleImports = self::where('updated_at', '>', now()->subSeconds(7200))
-            ->where(function ($q) {
-                $q->where(function ($q) {
-                    $q->where('status', 'pending')->where('updated_at', '<=', now()->subSeconds(30));
-                })->orWhere(function ($q) {
-                    $q->where('status', 'processing')
-                      ->where('updated_at', '<=', now()->subSeconds(3660)); // = ProcessExcelImport::$timeout (3600) + 60
-                });
-            })
-            ->get();
-
-        foreach ($staleImports as $import) {
-            // Kiểm tra file tạm còn tồn tại không
-            if (!Storage::disk('local')->exists($import->file_path)) {
-                $import->update([
-                    'status'        => 'failed',
-                    'error_message' => 'File tạm đã bị xóa, không thể khôi phục. Vui lòng import lại.',
-                ]);
-                Log::warning("cleanupStaleImports: Import #{$import->id} file tạm không tồn tại, đánh dấu failed.");
-                continue;
-            }
-
-            // Reset về pending và re-dispatch
-            $import->update([
-                'status'        => 'pending',
-                'error_message' => null,
-            ]);
-
-            ProcessExcelImport::dispatch($import->id, $import->module)->onQueue('imports');
-            Log::info("cleanupStaleImports: Import #{$import->id} đã được khôi phục và re-dispatch.");
+            Log::warning("cleanupStaleImports: Import #{$import->id} bị kẹt, đánh dấu failed.");
         }
     }
 }
