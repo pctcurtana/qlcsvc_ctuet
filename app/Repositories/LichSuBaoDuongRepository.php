@@ -198,6 +198,19 @@ class LichSuBaoDuongRepository implements LichSuBaoDuongRepositoryInterface
     /**
      * {@inheritDoc}
      */
+    public function coPhieuKhacCungDot(LichSuBaoDuong $phieu): bool
+    {
+        return $this->model
+            ->where('thiet_bi_id', $phieu->thiet_bi_id)
+            ->where('dot_kiem_tra_thiet_bi_id', $phieu->dot_kiem_tra_thiet_bi_id)
+            ->where('trang_thai', '!=', 'chua_thuc_hien')
+            ->whereKeyNot($phieu->id)
+            ->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function getLatestByThietBiAndStatus(int $thietBiId, string $trangThai): ?LichSuBaoDuong
     {
         return $this->model

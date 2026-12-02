@@ -222483,17 +222483,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _constants_baoDuong__WEBPACK_IMPORTED_MODULE_28__ = __webpack_require__(/*! ../../constants/baoDuong */ "./resources/js/constants/baoDuong.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
 
@@ -222543,24 +222543,16 @@ var extractNoiDungParts = function extractNoiDungParts() {
     noi_dung: (_suaChuaMatch$1$trim = suaChuaMatch === null || suaChuaMatch === void 0 || (_suaChuaMatch$ = suaChuaMatch[1]) === null || _suaChuaMatch$ === void 0 ? void 0 : _suaChuaMatch$.trim()) !== null && _suaChuaMatch$1$trim !== void 0 ? _suaChuaMatch$1$trim : ''
   };
 };
-var ngayVN = function ngayVN(d) {
-  return d ? String(d).slice(0, 10).split('-').reverse().join('/') : '…';
-};
 var SuaChuaForm = function SuaChuaForm(_ref) {
-  var _phong$khu_nha, _khuNha$co_so, _TRANG_THAI_TB_LABELS, _lichSuDangSuaChua$ch, _auth$user$name, _auth$user, _lichSuDangSuaChua$lo, _lichSuDangSuaChua$hi;
+  var _phong$khu_nha, _khuNha$co_so, _TRANG_THAI_TB_LABELS, _lichSuDangSuaChua$ch, _auth$user$name, _auth$user, _lichSuDangSuaChua$lo;
   var thietBi = _ref.thietBi,
     soLanSuaChua = _ref.soLanSuaChua,
     token = _ref.token,
     lichSuDangSuaChua = _ref.lichSuDangSuaChua,
     coPhienDangSua = _ref.coPhienDangSua,
-    dotDangMo = _ref.dotDangMo;
-  // Không có đợt đang mở → khoá "định kỳ" để không phải điền xong mới bị từ chối (#27)
-  var hinhThucOptions = (0,_constants_baoDuong__WEBPACK_IMPORTED_MODULE_28__.thanhOptions)(_constants_baoDuong__WEBPACK_IMPORTED_MODULE_28__.HINH_THUC_SUA_CHUA).map(function (o) {
-    return o.value === 'dinh_ky_kiem_tra' && !dotDangMo ? _objectSpread(_objectSpread({}, o), {}, {
-      disabled: true,
-      label: "".concat(o.label, " (kh\xF4ng c\xF3 \u0111\u1EE3t \u0111ang m\u1EDF)")
-    }) : o;
-  });
+    dots = _ref.dots;
+  // Phiếu đã thuộc đợt nào thì giữ đợt đó
+  var dotCuaPhieu = lichSuDangSuaChua === null || lichSuDangSuaChua === void 0 ? void 0 : lichSuDangSuaChua.dot_kiem_tra_thiet_bi_id;
   var _usePage$props = (0,_inertiajs_react__WEBPACK_IMPORTED_MODULE_1__.usePage)().props,
     flash = _usePage$props.flash,
     serverErrors = _usePage$props.errors,
@@ -222801,7 +222793,7 @@ var SuaChuaForm = function SuaChuaForm(_ref) {
               nguoi_thuc_hien: (_auth$user$name = auth === null || auth === void 0 || (_auth$user = auth.user) === null || _auth$user === void 0 ? void 0 : _auth$user.name) !== null && _auth$user$name !== void 0 ? _auth$user$name : '',
               trang_thai: coPhienDangSua ? 'dang_sua_chua' : 'hoan_thanh',
               loai_bao_duong: (_lichSuDangSuaChua$lo = lichSuDangSuaChua === null || lichSuDangSuaChua === void 0 ? void 0 : lichSuDangSuaChua.loai_bao_duong) !== null && _lichSuDangSuaChua$lo !== void 0 ? _lichSuDangSuaChua$lo : 'sua_chua',
-              hinh_thuc_sua_chua: (_lichSuDangSuaChua$hi = lichSuDangSuaChua === null || lichSuDangSuaChua === void 0 ? void 0 : lichSuDangSuaChua.hinh_thuc_sua_chua) !== null && _lichSuDangSuaChua$hi !== void 0 ? _lichSuDangSuaChua$hi : 'dot_xuat'
+              dot_kiem_tra_thiet_bi_id: dotCuaPhieu
             },
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsx)(antd__WEBPACK_IMPORTED_MODULE_10__["default"].Item, {
               label: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsxs)(Text, {
@@ -222980,28 +222972,21 @@ var SuaChuaForm = function SuaChuaForm(_ref) {
                 xs: 24,
                 sm: 12,
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsx)(antd__WEBPACK_IMPORTED_MODULE_10__["default"].Item, {
-                  label: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsxs)(Text, {
+                  label: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsx)(Text, {
                     strong: true,
-                    children: ["H\xECnh th\u1EE9c s\u1EEDa ch\u1EEFa ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsx)("span", {
-                      style: {
-                        color: 'red'
-                      },
-                      children: "*"
-                    })]
+                    children: "\u0110\u1EE3t ki\u1EC3m tra"
                   }),
-                  name: "hinh_thuc_sua_chua",
-                  rules: [{
-                    required: true,
-                    message: 'Vui lòng chọn hình thức sửa chữa'
-                  }],
-                  extra: dotDangMo ? "\u0110\u1EE3t \u0111ang m\u1EDF: ".concat(dotDangMo.ten_dot, " (").concat(ngayVN(dotDangMo.ngay_bat_dau), " \u2013 ").concat(ngayVN(dotDangMo.ngay_ket_thuc), ")") : 'Hiện không có đợt kiểm tra định kỳ nào đang mở, chỉ ghi được sửa chữa đột xuất.',
+                  name: "dot_kiem_tra_thiet_bi_id",
+                  extra: dots.length ? null : 'Hiện không có đợt kiểm tra nào đang mở.',
                   children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsx)(antd__WEBPACK_IMPORTED_MODULE_15__["default"], {
                     size: "large",
-                    placeholder: "Ch\u1ECDn h\xECnh th\u1EE9c s\u1EEDa ch\u1EEFa",
+                    placeholder: "Kh\xF4ng thu\u1ED9c \u0111\u1EE3t",
+                    allowClear: true,
+                    disabled: !dots.length || !!dotCuaPhieu,
                     style: {
                       borderRadius: 10
                     },
-                    options: hinhThucOptions
+                    options: (0,_constants_baoDuong__WEBPACK_IMPORTED_MODULE_28__.dotOptions)(dots)
                   })
                 })
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_29__.jsx)(antd__WEBPACK_IMPORTED_MODULE_7__["default"], {
@@ -229892,15 +229877,19 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 var TextArea = antd__WEBPACK_IMPORTED_MODULE_7__["default"].TextArea;
 var Create = function Create(_ref) {
   var thietBis = _ref.thietBis,
-    thietBiId = _ref.thietBiId;
+    thietBiId = _ref.thietBiId,
+    dots = _ref.dots;
   var _Form$useForm = antd__WEBPACK_IMPORTED_MODULE_6__["default"].useForm(),
     _Form$useForm2 = _slicedToArray(_Form$useForm, 1),
     form = _Form$useForm2[0];
   var _usePage = (0,_inertiajs_react__WEBPACK_IMPORTED_MODULE_15__.usePage)(),
     url = _usePage.url;
   var handleSubmit = function handleSubmit(values) {
+    var _values$dot_kiem_tra_;
     // Format dates
     var formattedValues = _objectSpread(_objectSpread({}, values), {}, {
+      dot_kiem_tra_thiet_bi_id: (_values$dot_kiem_tra_ = values.dot_kiem_tra_thiet_bi_id) !== null && _values$dot_kiem_tra_ !== void 0 ? _values$dot_kiem_tra_ : null,
+      // bỏ chọn phải gửi null, không được bỏ khỏi request
       ngay_bao_duong: values.ngay_bao_duong ? dayjs__WEBPACK_IMPORTED_MODULE_16___default()(values.ngay_bao_duong).format('YYYY-MM-DD') : null
     });
     _inertiajs_react__WEBPACK_IMPORTED_MODULE_15__.router.post('/lich-su-bao-duong', formattedValues, {
@@ -230029,6 +230018,17 @@ var Create = function Create(_ref) {
             })
           })]
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_18__.jsx)(antd__WEBPACK_IMPORTED_MODULE_6__["default"].Item, {
+          label: "\u0110\u1EE3t ki\u1EC3m tra",
+          name: "dot_kiem_tra_thiet_bi_id",
+          extra: dots.length ? null : 'Hiện không có đợt kiểm tra nào đang mở.',
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_18__.jsx)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
+            size: "large",
+            placeholder: "Kh\xF4ng thu\u1ED9c \u0111\u1EE3t",
+            allowClear: true,
+            disabled: !dots.length,
+            options: (0,_constants_baoDuong__WEBPACK_IMPORTED_MODULE_17__.dotOptions)(dots)
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_18__.jsx)(antd__WEBPACK_IMPORTED_MODULE_6__["default"].Item, {
           label: "N\u1ED9i dung c\xF4ng vi\u1EC7c",
           name: "noi_dung",
           rules: [{
@@ -230153,7 +230153,8 @@ var TextArea = antd__WEBPACK_IMPORTED_MODULE_7__["default"].TextArea;
 var Edit = function Edit(_ref) {
   var _lichSuBaoDuong$thiet;
   var lichSuBaoDuong = _ref.lichSuBaoDuong,
-    thietBis = _ref.thietBis;
+    thietBis = _ref.thietBis,
+    dots = _ref.dots;
   var _Form$useForm = antd__WEBPACK_IMPORTED_MODULE_6__["default"].useForm(),
     _Form$useForm2 = _slicedToArray(_Form$useForm, 1),
     form = _Form$useForm2[0];
@@ -230163,8 +230164,11 @@ var Edit = function Edit(_ref) {
     ngay_bao_duong: lichSuBaoDuong.ngay_bao_duong ? dayjs__WEBPACK_IMPORTED_MODULE_16___default()(lichSuBaoDuong.ngay_bao_duong) : null
   });
   var handleSubmit = function handleSubmit(values) {
+    var _values$dot_kiem_tra_;
     // Format dates
     var formattedValues = _objectSpread(_objectSpread({}, values), {}, {
+      dot_kiem_tra_thiet_bi_id: (_values$dot_kiem_tra_ = values.dot_kiem_tra_thiet_bi_id) !== null && _values$dot_kiem_tra_ !== void 0 ? _values$dot_kiem_tra_ : null,
+      // bỏ chọn phải gửi null, không được bỏ khỏi request
       ngay_bao_duong: values.ngay_bao_duong ? dayjs__WEBPACK_IMPORTED_MODULE_16___default()(values.ngay_bao_duong).format('YYYY-MM-DD') : null
     });
     _inertiajs_react__WEBPACK_IMPORTED_MODULE_15__.router.put("/lich-su-bao-duong/".concat(lichSuBaoDuong.id), formattedValues, {
@@ -230287,6 +230291,17 @@ var Edit = function Edit(_ref) {
               })
             })
           })]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_18__.jsx)(antd__WEBPACK_IMPORTED_MODULE_6__["default"].Item, {
+          label: "\u0110\u1EE3t ki\u1EC3m tra",
+          name: "dot_kiem_tra_thiet_bi_id",
+          extra: dots.length ? null : 'Hiện không có đợt kiểm tra nào đang mở.',
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_18__.jsx)(antd__WEBPACK_IMPORTED_MODULE_11__["default"], {
+            size: "large",
+            placeholder: "Kh\xF4ng thu\u1ED9c \u0111\u1EE3t",
+            allowClear: true,
+            disabled: !dots.length,
+            options: (0,_constants_baoDuong__WEBPACK_IMPORTED_MODULE_17__.dotOptions)(dots)
+          })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_18__.jsx)(antd__WEBPACK_IMPORTED_MODULE_6__["default"].Item, {
           label: "N\u1ED9i dung c\xF4ng vi\u1EC7c",
           name: "noi_dung",
@@ -230986,6 +231001,10 @@ var Index = function Index(_ref) {
                 }) : null]
               });
             }()
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_33__.jsx)(antd__WEBPACK_IMPORTED_MODULE_7__["default"].Item, {
+            label: "H\xECnh th\u1EE9c",
+            span: 2,
+            children: detailModal.nhan_hinh_thuc
           }), detailModal.ghi_chu && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_33__.jsx)(antd__WEBPACK_IMPORTED_MODULE_7__["default"].Item, {
             label: "Ghi ch\xFA",
             span: 2,
@@ -241166,9 +241185,9 @@ var XuatBaoCaoIndex = function XuatBaoCaoIndex(_ref) {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   HINH_THUC_SUA_CHUA: () => (/* binding */ HINH_THUC_SUA_CHUA),
 /* harmony export */   LOAI_BAO_DUONG: () => (/* binding */ LOAI_BAO_DUONG),
 /* harmony export */   TRANG_THAI_BAO_DUONG: () => (/* binding */ TRANG_THAI_BAO_DUONG),
+/* harmony export */   dotOptions: () => (/* binding */ dotOptions),
 /* harmony export */   thanhOptions: () => (/* binding */ thanhOptions)
 /* harmony export */ });
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
@@ -241192,14 +241211,6 @@ var LOAI_BAO_DUONG = {
     color: 'red'
   }
 };
-var HINH_THUC_SUA_CHUA = {
-  dot_xuat: {
-    label: 'Sửa chữa đột xuất'
-  },
-  dinh_ky_kiem_tra: {
-    label: 'Sửa chữa kiểm tra định kỳ'
-  }
-};
 var TRANG_THAI_BAO_DUONG = {
   hoan_thanh: {
     label: 'Hoàn thành',
@@ -241213,6 +241224,19 @@ var TRANG_THAI_BAO_DUONG = {
     label: 'Chưa thực hiện',
     color: 'orange'
   }
+};
+var ngayVN = function ngayVN(d) {
+  return d ? String(d).slice(0, 10).split('-').reverse().join('/') : '…';
+};
+
+// Các đợt kiểm tra chọn được cho phiếu (server gửi xuống)
+var dotOptions = function dotOptions(dots) {
+  return dots.map(function (d) {
+    return {
+      value: d.id,
+      label: "".concat(d.ten_dot, " (").concat(ngayVN(d.ngay_bat_dau), " \u2013 ").concat(ngayVN(d.ngay_ket_thuc), ")").concat(d.dang_mo ? '' : ' — đã đóng')
+    };
+  });
 };
 var thanhOptions = function thanhOptions(nhan) {
   return Object.entries(nhan).map(function (_ref) {

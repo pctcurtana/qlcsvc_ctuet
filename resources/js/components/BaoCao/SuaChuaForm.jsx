@@ -11,7 +11,7 @@ import {
     UserOutlined, CheckCircleOutlined, HistoryOutlined, SyncOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { HINH_THUC_SUA_CHUA, LOAI_BAO_DUONG, thanhOptions } from '../../constants/baoDuong';
+import { LOAI_BAO_DUONG, dotOptions, thanhOptions } from '../../constants/baoDuong';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -37,15 +37,9 @@ const extractNoiDungParts = (noiDung = '') => {
     };
 };
 
-const ngayVN = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '…');
-
-const SuaChuaForm = ({ thietBi, soLanSuaChua, token, lichSuDangSuaChua, coPhienDangSua, dotDangMo }) => {
-    // Không có đợt đang mở → khoá "định kỳ" để không phải điền xong mới bị từ chối (#27)
-    const hinhThucOptions = thanhOptions(HINH_THUC_SUA_CHUA).map((o) => (
-        o.value === 'dinh_ky_kiem_tra' && !dotDangMo
-            ? { ...o, disabled: true, label: `${o.label} (không có đợt đang mở)` }
-            : o
-    ));
+const SuaChuaForm = ({ thietBi, soLanSuaChua, token, lichSuDangSuaChua, coPhienDangSua, dots }) => {
+    // Phiếu đã thuộc đợt nào thì giữ đợt đó
+    const dotCuaPhieu = lichSuDangSuaChua?.dot_kiem_tra_thiet_bi_id;
     const { flash, errors: serverErrors, auth } = usePage().props;
     const [form] = Form.useForm();
     const [submitting, setSubmitting] = useState(false);
@@ -193,7 +187,7 @@ const SuaChuaForm = ({ thietBi, soLanSuaChua, token, lichSuDangSuaChua, coPhienD
                                 nguoi_thuc_hien: auth?.user?.name ?? '',
                                 trang_thai: coPhienDangSua ? 'dang_sua_chua' : 'hoan_thanh',
                                 loai_bao_duong: lichSuDangSuaChua?.loai_bao_duong ?? 'sua_chua',
-                                hinh_thuc_sua_chua: lichSuDangSuaChua?.hinh_thuc_sua_chua ?? 'dot_xuat',
+                                dot_kiem_tra_thiet_bi_id: dotCuaPhieu,
                             }}
                         >
                             <Form.Item
@@ -309,18 +303,17 @@ const SuaChuaForm = ({ thietBi, soLanSuaChua, token, lichSuDangSuaChua, coPhienD
                             <Row gutter={16}>
                                 <Col xs={24} sm={12}>
                                     <Form.Item
-                                        label={<Text strong>Hình thức sửa chữa <span style={{ color: 'red' }}>*</span></Text>}
-                                        name="hinh_thuc_sua_chua"
-                                        rules={[{ required: true, message: 'Vui lòng chọn hình thức sửa chữa' }]}
-                                        extra={dotDangMo
-                                            ? `Đợt đang mở: ${dotDangMo.ten_dot} (${ngayVN(dotDangMo.ngay_bat_dau)} – ${ngayVN(dotDangMo.ngay_ket_thuc)})`
-                                            : 'Hiện không có đợt kiểm tra định kỳ nào đang mở, chỉ ghi được sửa chữa đột xuất.'}
+                                        label={<Text strong>Đợt kiểm tra</Text>}
+                                        name="dot_kiem_tra_thiet_bi_id"
+                                        extra={dots.length ? null : 'Hiện không có đợt kiểm tra nào đang mở.'}
                                     >
                                         <Select
                                             size="large"
-                                            placeholder="Chọn hình thức sửa chữa"
+                                            placeholder="Không thuộc đợt"
+                                            allowClear
+                                            disabled={!dots.length || !!dotCuaPhieu}
                                             style={{ borderRadius: 10 }}
-                                            options={hinhThucOptions}
+                                            options={dotOptions(dots)}
                                         />
                                     </Form.Item>
                                 </Col>

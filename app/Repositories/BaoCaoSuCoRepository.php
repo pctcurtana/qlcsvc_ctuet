@@ -7,6 +7,7 @@ use App\Models\BaoCaoSuCo;
 use App\Models\Phong;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class BaoCaoSuCoRepository implements BaoCaoSuCoRepositoryInterface
 {
@@ -116,8 +117,7 @@ class BaoCaoSuCoRepository implements BaoCaoSuCoRepositoryInterface
                 'trang_thai'       => 'hoan_thanh_sua_chua',
                 'nguoi_hoan_thanh' => $nguoiHoanThanh,
                 'ngay_hoan_thanh'  => now(),
-                'dot_kiem_tra_thiet_bi_id' => $dotId,
-            ]);
+            ] + $this->nhanDot($dotId));
     }
 
     public function updateStatusForDevice(int $thietBiId, string $trangThai, string $nguoiThucHien, ?int $dotId = null): int
@@ -129,8 +129,24 @@ class BaoCaoSuCoRepository implements BaoCaoSuCoRepositoryInterface
                 'trang_thai'       => $trangThai,
                 'nguoi_hoan_thanh' => $nguoiThucHien,
                 'ngay_hoan_thanh'  => null,
-                'dot_kiem_tra_thiet_bi_id' => $dotId,
-            ]);
+            ] + $this->nhanDot($dotId));
+    }
+
+    /** Sự cố đã có đợt thì giữ đợt đó; chưa có thì nhận đợt của phiếu (nếu phiếu thuộc đợt). */
+    private function nhanDot(?int $dotId): array
+    {
+        return $dotId
+            ? ['dot_kiem_tra_thiet_bi_id' => DB::raw("COALESCE(dot_kiem_tra_thiet_bi_id, {$dotId})")]
+            : [];
+    }
+
+    public function doiDot(int $thietBiId, ?int $dotCu, ?int $dotMoi): int
+    {
+        return $this->model
+            ->where('thiet_bi_id', $thietBiId)
+            ->where('trang_thai', '!=', 'yeu_cau_sua_chua') // chưa phiếu nào xử lý
+            ->where('dot_kiem_tra_thiet_bi_id', $dotCu)
+            ->update(['dot_kiem_tra_thiet_bi_id' => $dotMoi]);
     }
 
     public function countByTrangThai(): array

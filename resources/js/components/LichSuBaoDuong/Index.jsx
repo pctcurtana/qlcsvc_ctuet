@@ -445,6 +445,9 @@ const Index = ({ lichSuBaoDuongs, filters, stats }) => {
                                     );
                                 })()}
                             </Descriptions.Item>
+                            <Descriptions.Item label="Hình thức" span={2}>
+                                {detailModal.nhan_hinh_thuc}
+                            </Descriptions.Item>
                             {detailModal.ghi_chu && (
                                 <Descriptions.Item label="Ghi chú" span={2}>
                                     <Card size="small" style={{ background: '#fffbe6', borderRadius: 8 }}>

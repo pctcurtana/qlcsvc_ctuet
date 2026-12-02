@@ -18,4 +18,5 @@ interface BaoCaoSuCoRepositoryInterface
     public function hasOpenReportForDevice(int $thietBiId): bool;
     public function completeOpenReportsForDevice(int $thietBiId, string $nguoiHoanThanh, ?int $dotId = null): int;
     public function updateStatusForDevice(int $thietBiId, string $trangThai, string $nguoiThucHien, ?int $dotId = null): int;
+    public function doiDot(int $thietBiId, ?int $dotCu, ?int $dotMoi): int;
 }

@@ -18,11 +18,6 @@ class LichSuBaoDuong extends Model
         'thay_the' => 'Thay thế linh kiện',
     ];
 
-    const HINH_THUC = [
-        'dot_xuat'         => 'Sửa chữa đột xuất',
-        'dinh_ky_kiem_tra' => 'Sửa chữa kiểm tra định kỳ',
-    ];
-
     const TRANG_THAI = [
         'hoan_thanh'     => 'Hoàn thành',
         'dang_thuc_hien' => 'Đang thực hiện',
@@ -33,7 +28,6 @@ class LichSuBaoDuong extends Model
         'thiet_bi_id',
         'ngay_bao_duong',
         'loai_bao_duong',
-        'hinh_thuc_sua_chua',
         'dot_bao_cao_id',
         'dot_kiem_tra_thiet_bi_id',
         'noi_dung',
@@ -48,6 +42,23 @@ class LichSuBaoDuong extends Model
         'ngay_bao_duong' => 'date',
         'chi_phi' => 'decimal:2',
     ];
+
+    protected $appends = ['nhan_hinh_thuc'];
+
+    /**
+     * Hình thức suy ra từ đợt kiểm tra. Cột hinh_thuc_sua_chua không còn được ghi,
+     * chỉ đọc để nhận ra phiếu cũ theo đợt mà đợt đã bị xoá.
+     */
+    public function getNhanHinhThucAttribute(): string
+    {
+        if ($this->dot_kiem_tra_thiet_bi_id) {
+            return 'Theo đợt kiểm tra';
+        }
+
+        return $this->hinh_thuc_sua_chua === 'dinh_ky_kiem_tra'
+            ? 'Theo đợt kiểm tra (đợt đã bị xoá)'
+            : 'Phát sinh ngoài đợt';
+    }
 
     public function thietBi()
     {

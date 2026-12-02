@@ -17,7 +17,7 @@ class LichSuBaoDuongColumns extends BoCot
             self::cot('stt', 'STT', 'Phiếu', 'so', 7, fn ($p, $stt) => $stt),
             self::cot('ngay_bao_duong', 'Ngày bảo dưỡng', 'Phiếu', 'ngay', 13),
             self::cot('loai_bao_duong', 'Loại bảo dưỡng', 'Phiếu', 'text', 20, fn ($p) => LichSuBaoDuong::LOAI[$p->loai_bao_duong] ?? $p->loai_bao_duong),
-            self::cot('hinh_thuc_sua_chua', 'Hình thức sửa chữa', 'Phiếu', 'text', 25, fn ($p) => LichSuBaoDuong::HINH_THUC[$p->hinh_thuc_sua_chua] ?? $p->hinh_thuc_sua_chua),
+            self::cot('nhan_hinh_thuc', 'Hình thức', 'Phiếu', 'text', 34),
             self::cot('trang_thai', 'Trạng thái', 'Phiếu', 'text', 16, fn ($p) => LichSuBaoDuong::TRANG_THAI[$p->trang_thai] ?? $p->trang_thai),
 
             self::cot('thietBi.ma_thiet_bi', 'Mã thiết bị', 'Thiết bị', 'text', 14),

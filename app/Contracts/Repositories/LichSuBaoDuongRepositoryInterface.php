@@ -100,6 +100,14 @@ interface LichSuBaoDuongRepositoryInterface
     public function countByThietBiAndType(int $thietBiId, string $loaiBaoDuong): int;
 
     /**
+     * Thiết bị của phiếu còn phiếu khác (đã xử lý) cùng đợt không
+     *
+     * @param LichSuBaoDuong $phieu
+     * @return bool
+     */
+    public function coPhieuKhacCungDot(LichSuBaoDuong $phieu): bool;
+
+    /**
      * Lấy bản ghi mới nhất theo trạng thái cho thiết bị
      *
      * @param int $thietBiId

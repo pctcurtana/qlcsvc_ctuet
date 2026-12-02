@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DotKiemTraThietBiService;
 use App\Services\LichSuBaoDuongService;
 use App\Services\ThietBiService;
 use App\Http\Requests\LichSuBaoDuong\StoreLichSuBaoDuongRequest;
@@ -89,7 +90,7 @@ class LichSuBaoDuongController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request)
+    public function create(Request $request, DotKiemTraThietBiService $dotKiemTraService)
     {
         try {
             $thietBis = $this->thietBiService->getActiveThietBis();
@@ -98,6 +99,7 @@ class LichSuBaoDuongController extends Controller
             return Inertia::render('LichSuBaoDuong/Create', [
                 'thietBis' => $thietBis,
                 'thietBiId' => $thietBiId,
+                'dots' => $dotKiemTraService->dotChoPhieu(),
             ]);
         } catch (\Throwable $e) {
             return redirect()->route('lich-su-bao-duong.index')->with('error', $this->thongBaoLoi($e, 'Lỗi khi tải trang tạo mới'));
@@ -120,7 +122,7 @@ class LichSuBaoDuongController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit($id, DotKiemTraThietBiService $dotKiemTraService)
     {
         try {
             $lichSuBaoDuong = $this->lichSuBaoDuongService->getById($id);
@@ -136,6 +138,7 @@ class LichSuBaoDuongController extends Controller
             return Inertia::render('LichSuBaoDuong/Edit', [
                 'lichSuBaoDuong' => $lichSuBaoDuong,
                 'thietBis' => $thietBis,
+                'dots' => $dotKiemTraService->dotChoPhieu($lichSuBaoDuong->dot_kiem_tra_thiet_bi_id),
             ]);
         } catch (\Throwable $e) {
             return redirect()->route('lich-su-bao-duong.index')->with('error', $this->thongBaoLoi($e, 'Không tìm thấy lịch sử bảo dưỡng'));

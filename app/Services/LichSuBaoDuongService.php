@@ -156,8 +156,9 @@ class LichSuBaoDuongService
         $lichSu = $this->getById($id);
         $oldStatus = $lichSu->trang_thai;
 
-        $updatedLichSu = DB::transaction(function () use ($id, $data, $oldStatus) {
+        $updatedLichSu = DB::transaction(function () use ($id, $data, $lichSu, $oldStatus) {
             $updatedLichSu = $this->lichSuBaoDuongRepository->update($id, $data);
+            $this->doiDotSuCo($lichSu, $updatedLichSu->dot_kiem_tra_thiet_bi_id);
 
             // Cập nhật thông tin bảo dưỡng cho thiết bị nếu trạng thái thay đổi thành hoàn thành
             if ($data['trang_thai'] === 'hoan_thanh' && $oldStatus !== 'hoan_thanh') {
@@ -174,10 +175,27 @@ class LichSuBaoDuongService
     }
 
     /**
+     * Sửa lại đợt của phiếu: sự cố đang mang đợt cũ của phiếu (tức nhận từ phiếu này) đổi theo, khác thì giữ.
+     * Sự cố không lưu nó nhận đợt từ phiếu nào, nên còn phiếu khác cùng đợt cũ thì không đổi để tránh đổi nhầm.
+     */
+    protected function doiDotSuCo(LichSuBaoDuong $phieuCu, ?int $dotMoi): void
+    {
+        $dotCu = $phieuCu->dot_kiem_tra_thiet_bi_id;
+
+        if ($dotCu === $dotMoi
+            || $phieuCu->trang_thai === 'chua_thuc_hien' // chưa từng xử lý sự cố nào
+            || $this->lichSuBaoDuongRepository->coPhieuKhacCungDot($phieuCu)) {
+            return;
+        }
+
+        $this->baoCaoSuCoService->doiDotTheoPhieu($phieuCu->thiet_bi_id, $dotCu, $dotMoi);
+    }
+
+    /**
      * Đồng bộ báo cáo sự cố đang mở của thiết bị theo phiếu (dùng chung cho form admin và QR):
      * - chuyển sang "hoàn thành" → đóng các báo cáo đang mở;
      * - "đang thực hiện" → báo cáo chuyển sang "đang sửa chữa".
-     * Báo cáo ghi lại đợt của phiếu: định kỳ → có đợt, đột xuất → null (#15).
+     * Báo cáo chưa có đợt thì nhận đợt của phiếu; đã có đợt thì giữ nguyên.
      */
     protected function dongBoBaoCaoSuCo(array $data, ?string $oldStatus, ?int $dotId): void
     {

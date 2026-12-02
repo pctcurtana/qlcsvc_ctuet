@@ -4,11 +4,11 @@ import { Form, Input, InputNumber, Button, Card, Space, Select, message, Row, Co
 import { SaveOutlined, RollbackOutlined } from '@ant-design/icons';
 import { router, Link, usePage } from '@inertiajs/react';
 import dayjs from 'dayjs';
-import { LOAI_BAO_DUONG, TRANG_THAI_BAO_DUONG, thanhOptions } from '../../constants/baoDuong';
+import { LOAI_BAO_DUONG, TRANG_THAI_BAO_DUONG, dotOptions, thanhOptions } from '../../constants/baoDuong';
 
 const { TextArea } = Input;
 
-const Create = ({ thietBis, thietBiId }) => {
+const Create = ({ thietBis, thietBiId, dots }) => {
     const [form] = Form.useForm();
     const { url } = usePage();
 
@@ -16,6 +16,7 @@ const Create = ({ thietBis, thietBiId }) => {
         // Format dates
         const formattedValues = {
             ...values,
+            dot_kiem_tra_thiet_bi_id: values.dot_kiem_tra_thiet_bi_id ?? null, // bỏ chọn phải gửi null, không được bỏ khỏi request
             ngay_bao_duong: values.ngay_bao_duong ? dayjs(values.ngay_bao_duong).format('YYYY-MM-DD') : null,
         };
 
@@ -125,6 +126,20 @@ const Create = ({ thietBis, thietBiId }) => {
                             </Form.Item>
                         </Col>
                     </Row>
+
+                    <Form.Item
+                        label="Đợt kiểm tra"
+                        name="dot_kiem_tra_thiet_bi_id"
+                        extra={dots.length ? null : 'Hiện không có đợt kiểm tra nào đang mở.'}
+                    >
+                        <Select
+                            size="large"
+                            placeholder="Không thuộc đợt"
+                            allowClear
+                            disabled={!dots.length}
+                            options={dotOptions(dots)}
+                        />
+                    </Form.Item>
 
                     <Form.Item
                         label="Nội dung công việc"

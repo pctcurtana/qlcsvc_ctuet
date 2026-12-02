@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\LichSuBaoDuong;
 
+use App\Services\DotKiemTraThietBiService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreLichSuBaoDuongRequest extends FormRequest
 {
@@ -23,7 +25,11 @@ class StoreLichSuBaoDuongRequest extends FormRequest
      */
     public function rules()
     {
+        $dots = app(DotKiemTraThietBiService::class)->dotChoPhieu();
+
         return [
+            // sometimes: trang cũ chưa có ô này thì đợt của phiếu giữ nguyên
+            'dot_kiem_tra_thiet_bi_id' => ['sometimes', 'nullable', Rule::in($dots->pluck('id')->all())],
             'thiet_bi_id' => 'required|exists:thiet_bis,id',
             'ngay_bao_duong' => 'required|date|before_or_equal:today',
             'loai_bao_duong' => 'required|in:dinh_ky,sua_chua,thay_the',
@@ -53,6 +59,7 @@ class StoreLichSuBaoDuongRequest extends FormRequest
             'don_vi_thuc_hien' => 'Đơn vị thực hiện',
             'ghi_chu' => 'Ghi chú',
             'trang_thai' => 'Trạng thái',
+            'dot_kiem_tra_thiet_bi_id' => 'Đợt kiểm tra',
         ];
     }
 
@@ -66,6 +73,7 @@ class StoreLichSuBaoDuongRequest extends FormRequest
         return [
             'ngay_bao_duong.before_or_equal' => 'Ngày bảo dưỡng không được ở tương lai.',
             'thiet_bi_id.exists' => 'Thiết bị không tồn tại trong hệ thống.',
+            'dot_kiem_tra_thiet_bi_id.in' => 'Đợt kiểm tra không hợp lệ hoặc đã đóng. Vui lòng tải lại trang và chọn lại.',
             'chi_phi.min' => 'Chi phí phải lớn hơn hoặc bằng 0.',
         ];
     }

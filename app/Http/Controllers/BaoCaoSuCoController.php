@@ -8,9 +8,9 @@ use App\Services\ThietBiService;
 use App\Services\DotKiemTraThietBiService;
 use App\Http\Requests\BaoCaoSuCo\StoreBaoCaoSuCoRequest;
 use App\Exports\BaoCaoSuCoExport;
-use App\Models\LichSuBaoDuong;
 use App\Models\Phong;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -109,14 +109,15 @@ class BaoCaoSuCoController extends Controller
             'token'             => $token,
             'lichSuDangSuaChua' => $lichSuDangSua,
             'coPhienDangSua'    => $coPhienDangSua,
-            // Để form khoá lựa chọn "định kỳ" khi không có đợt đang mở (#27)
-            'dotDangMo'         => optional($this->dotKiemTraService->getActiveDot())->only(['id', 'ten_dot', 'ngay_bat_dau', 'ngay_ket_thuc']),
+            'dots'              => $this->dotKiemTraService->dotChoPhieu(optional($lichSuDangSua)->dot_kiem_tra_thiet_bi_id),
         ]);
     }
 
     public function submitSuaChua(Request $request, string $token)
     {
         $thietBi = $this->thietBiService->getByQrToken($token);
+        $lichSuDangSua = $this->lichSuService->getDangThucHienByThietBi($thietBi->id);
+        $dotCuaPhieu = optional($lichSuDangSua)->dot_kiem_tra_thiet_bi_id;
 
         $validated = $request->validate([
             'hu_hong_mo_ta'  => 'required|string|min:5|max:500',
@@ -125,26 +126,16 @@ class BaoCaoSuCoController extends Controller
             'chi_phi'        => 'nullable|numeric|gte:0',
             'trang_thai'     => 'required|in:dang_sua_chua,hoan_thanh',
             'loai_bao_duong' => 'required|in:dinh_ky,sua_chua,thay_the',
-            'hinh_thuc_sua_chua' => 'required|in:dot_xuat,dinh_ky_kiem_tra',
+            'dot_kiem_tra_thiet_bi_id' => ['nullable', Rule::in($this->dotKiemTraService->dotChoPhieu($dotCuaPhieu)->pluck('id')->all())],
         ], [
+            'dot_kiem_tra_thiet_bi_id.in' => 'Đợt kiểm tra không hợp lệ hoặc đã đóng. Vui lòng tải lại trang và chọn lại.',
             'ngay_bao_duong.before_or_equal' => 'Ngày sửa chữa không được ở tương lai.',
         ]);
-        $dotKiemTraThietBiId = null;
-        if ($validated['hinh_thuc_sua_chua'] === 'dinh_ky_kiem_tra') {
-            $activeDot = $this->dotKiemTraService->getActiveDot();
-            if (!$activeDot) {
-                return back()->withErrors([
-                    'hinh_thuc_sua_chua' => 'Hiện không có đợt kiểm tra định kỳ nào đang mở (chưa bật hoặc đã hết hạn). Vui lòng chọn "' . LichSuBaoDuong::HINH_THUC['dot_xuat'] . '" hoặc nhờ quản trị viên mở đợt.',
-                ])->withInput();
-            }
-            $dotKiemTraThietBiId = $activeDot->id;
-        }
 
         $nguoiThucHien = auth()->user()->name ?? auth()->user()->email;
 
         $lichSuTrangThai = $validated['trang_thai'] === 'hoan_thanh' ? 'hoan_thanh' : 'dang_thuc_hien';
         $noiDungSuaChua = "Hư hỏng: {$validated['hu_hong_mo_ta']}\n\nSửa chữa: {$validated['noi_dung']}";
-        $lichSuDangSua = $this->lichSuService->getDangThucHienByThietBi($thietBi->id);
         $chiPhi = array_key_exists('chi_phi', $validated) && $validated['chi_phi'] !== null
             ? (float) $validated['chi_phi']
             : 0;
@@ -152,8 +143,8 @@ class BaoCaoSuCoController extends Controller
         $payload = [
             'thiet_bi_id'     => $thietBi->id,
             'loai_bao_duong'  => $validated['loai_bao_duong'],
-            'hinh_thuc_sua_chua' => $validated['hinh_thuc_sua_chua'],
-            'dot_kiem_tra_thiet_bi_id'  => $dotKiemTraThietBiId,
+            // Phiếu đã thuộc đợt nào thì giữ đợt đó, kể cả khi hoàn thành sau khi đợt đóng
+            'dot_kiem_tra_thiet_bi_id' => $dotCuaPhieu ?? $validated['dot_kiem_tra_thiet_bi_id'] ?? null,
             'ngay_bao_duong'  => $validated['ngay_bao_duong'],
             'noi_dung'        => $noiDungSuaChua,
             'chi_phi'         => $chiPhi,

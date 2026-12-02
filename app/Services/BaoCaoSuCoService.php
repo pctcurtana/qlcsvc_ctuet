@@ -128,6 +128,14 @@ class BaoCaoSuCoService
         return $this->repository->updateStatusForDevice($thietBiId, $trangThai, $nguoiThucHien, $dotId);
     }
 
+    /**
+     * Phiếu sửa lại đợt: các sự cố đã nhận đợt cũ từ phiếu đổi theo đợt mới (null = bỏ đợt).
+     */
+    public function doiDotTheoPhieu(int $thietBiId, ?int $dotCu, ?int $dotMoi): int
+    {
+        return $this->repository->doiDot($thietBiId, $dotCu, $dotMoi);
+    }
+
     public function delete(int $id): bool
     {
         return $this->repository->delete($id);

@@ -40,7 +40,7 @@ class BaoCaoSuCo extends Model
     }
 
     /**
-     * Đợt của phiếu đã sửa sự cố này: chỉ có khi sửa định kỳ; sửa đột xuất / chưa sửa → null (#15).
+     * Đợt nhận từ phiếu xử lý đầu tiên có đợt; phiếu ngoài đợt hoặc của đợt khác không ghi đè.
      */
     public function dotKiemTraThietBi()
     {
