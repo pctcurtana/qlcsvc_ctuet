@@ -42,7 +42,7 @@ class XuatBaoCaoController extends Controller
                     'ngay_tong_hop' => $dot->ngay_tong_hop ? $dot->ngay_tong_hop->format('d/m/Y') : null,
                     'nguoi_tao'     => $dot->nguoiTao ? $dot->nguoiTao->name : null,
                     'trang_thai'    => $dot->trang_thai,
-                    'created_at'    => $dot->created_at->format('d/m/Y H:i'),
+                    'created_at'    => $dot->created_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
                 ];
             });
 

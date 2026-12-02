@@ -7,10 +7,11 @@ Ghi lại những gì đã làm, vì sao làm như vậy, và sửa ở đâu n�
 | 1 | Sửa bộ lọc Select ở các trang danh sách | `0c70403` |
 | 2 | Xuất Excel thiết bị | `96870e7`, `ac09dba` |
 | 3 | Lịch sử bảo dưỡng: lọc khoảng ngày + xuất Excel | `d3f0997` |
-| 4 | Thống nhất nhãn bảo dưỡng | `4380f98` |
-| 5 | Hình thức sửa chữa suy ra từ đợt kiểm tra | chưa commit lúc viết file này |
+| 4 | Thống nhất nhãn bảo dưỡng | `131c5d8` (bản đầu là `4380f98`, đã sửa lời nhắn commit) |
+| 5 | Hình thức sửa chữa suy ra từ đợt kiểm tra | `36a1946` |
 | 6 | Ghi chú vận hành: queue import | không đổi code |
-| 7 | Việc còn tồn | — |
+| 7 | Múi giờ (chấp nhận lỗi lúc 0h–7h), sửa giờ in ra và ô Thiết bị | chưa commit lúc viết mục này |
+| 8 | Việc còn tồn | — |
 
 Không phần nào có migration.
 
@@ -185,12 +186,36 @@ Cần bật cả Redis và MySQL. Hai chức năng xuất Excel ở mục 2 và 
 
 ---
 
-## 7. Việc còn tồn
+## 7. Múi giờ: chấp nhận lỗi lúc 0h–7h, chỉ sửa giờ in ra
+
+**Lỗi đã biết:** app chạy giờ UTC (`config/app.php` → `timezone`), nên mọi chỗ PHP tính "hôm nay" lệch 7 tiếng so với giờ Việt Nam. Hệ quả chỉ xảy ra **từ 0h đến 7h sáng**:
+- Không nhập được phiếu bảo dưỡng ngày hôm nay ("không được ở tương lai"), ở cả form quản trị và form QR.
+- Đợt kiểm tra mở lúc 7h sáng thay vì 0h; ngày kết thúc vẫn nhận phiếu đến 7h sáng hôm sau.
+- Bộ lọc "cần bảo dưỡng", lọc ngày và "tháng này" ở trang Kho lệch một ngày với việc làm trong khoảng giờ đó.
+- Sáng mùng 1 Tết dương lịch không nhập được năm sản xuất là năm mới.
+
+Dữ liệu không hỏng (DB vẫn lưu UTC). **Quyết định 02/12/2026: chấp nhận**, vì ít ai thao tác trong khoảng giờ đó, mà sửa tận gốc phải đụng khoảng 24 file. Đã thử sửa rồi hoàn tác.
+
+**Đã sửa, vì sai ở mọi giờ:**
+- `BaoCaoSuCoExport`: cột "Thời Gian" trong Excel báo cáo sự cố in giờ UTC (báo lúc 14:30 hiện 07:30).
+- `XuatBaoCaoController`: ngày tạo của đợt báo cáo BGD.
+
+Cả hai thêm `->timezone('Asia/Ho_Chi_Minh')` trước `->format(...)`, giống export thiết bị và lịch sử bảo dưỡng.
+
+**Cùng đợt:** form Thêm lịch sử mở bằng `?thiet_bi_id=` hiện số thay vì tên thiết bị (chuỗi so với số). `LichSuBaoDuongController::create()` giờ ép về số.
+
+**Nếu sau này cần sửa hẳn** (có người trực đêm, chạy nhắc bảo dưỡng tự động lúc 0h...): đừng đổi `timezone` của app (dữ liệu cũ đang lưu UTC). Thêm một múi giờ nghiệp vụ trong config, rồi ở mọi chỗ tính ngày dùng `now(<múi giờ đó>)` thay cho `now()`, `today()`, `date('Y')`, `'before_or_equal:today'`; trong SQL truyền ngày bằng tham số thay cho `CURDATE()`. Các chỗ cần đổi tìm bằng:
+
+```powershell
+git grep -nE "before_or_equal:today|now\(\)->toDateString|whereDate\(.*now\(\)|whereYear|whereMonth|CURDATE|date\('Y"
+```
+
+---
+
+## 8. Việc còn tồn
 
 | Việc | Ghi chú |
 |---|---|
-| Múi giờ UTC | Từ 0h đến 7h sáng không nhập được phiếu ngày hôm nay ("không được ở tương lai"); đợt kiểm tra mở / đóng trễ 7 tiếng. Cần phân tích trước khi đổi vì dữ liệu đã lưu theo UTC |
-| `?thiet_bi_id=` ở form Thêm lịch sử | Ô Thiết bị hiện số thay vì tên (chuỗi / số). Chưa thấy link nào dùng |
 | Job import bị đẩy lặp | `Import::cleanupStaleImports()`: phiên `pending` không đổi `updated_at` nên cứ bị đẩy lại. Không nhập trùng, chỉ làm dồn hàng đợi |
 | Xoá cột `hinh_thuc_sua_chua` | Chỉ khi không cần nhãn "(đợt đã bị xoá)" nữa |
 | Cột `lich_su_bao_duongs.dot_bao_cao_id` | Không chỗ nào ghi, có thể dọn |

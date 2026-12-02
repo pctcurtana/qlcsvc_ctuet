@@ -71,7 +71,7 @@ class BaoCaoSuCoExport implements FromArray, WithTitle, ShouldAutoSize, WithEven
 
             // Thời gian báo cáo
             $thoiGian = $item->created_at
-                ? \Carbon\Carbon::parse($item->created_at)->format('H:i d/m/Y ')
+                ? \Carbon\Carbon::parse($item->created_at)->timezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y ')
                 : '—';
 
             // Đợt kiểm tra — dùng đúng tên camelCase

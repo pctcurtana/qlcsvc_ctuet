@@ -94,7 +94,7 @@ class LichSuBaoDuongController extends Controller
     {
         try {
             $thietBis = $this->thietBiService->getActiveThietBis();
-            $thietBiId = $request->get('thiet_bi_id');
+            $thietBiId = $request->filled('thiet_bi_id') ? (int) $request->get('thiet_bi_id') : null; // ô chọn thiết bị cần số, không phải chuỗi
 
             return Inertia::render('LichSuBaoDuong/Create', [
                 'thietBis' => $thietBis,
